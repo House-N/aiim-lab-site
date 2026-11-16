@@ -1,0 +1,47 @@
+<footer class="site-footer">
+  <div class="wrap">
+
+    <!-- 第一层：友情链接 -->
+    <section class="footer-friends" aria-labelledby="footerFriendsTitle">
+      <div class="footer-friends-head">
+        <div>
+          <small>ACADEMIC LINKS</small>
+          <h2 id="footerFriendsTitle">友情链接</h2>
+        </div>
+        <p>连接高校、学院与科研机构，了解更多学术动态与科研成果。</p>
+      </div>
+      <nav class="footer-friend-grid" aria-label="友情链接">
+        {{friends}}
+      </nav>
+    </section>
+
+    <!-- 第二层：站内快捷入口 -->
+    <nav class="footer-links" aria-label="页脚导航">
+      {{footerLinks}}
+    </nav>
+
+    <!-- 第三层：居中的校徽 + 机构名 + 简介 + 邮箱 -->
+    <div class="footer-brand">
+      <div class="footer-brand-lock">
+        <img src="{{site.logo}}" alt="{{site.logoAlt}}">
+        <b>{{site.shortName}}</b>
+      </div>
+      <p>{{site.tagline}}</p>
+      <p class="footer-mail">邮箱：<span class="todo">{{footer.email}}</span></p>
+    </div>
+
+    <!-- 第四层：版权与备案信息 -->
+    <div class="footer-bottom">
+      <div class="footer-legal">
+        <span>{{footer.copyright}}</span>
+        <span>{{footer.organizer}}</span>
+        <span>地址：<em>{{footer.address}}</em></span>
+      </div>
+      <div class="footer-records">
+        <a href="{{footer.beianUrl}}" target="_blank" rel="noopener noreferrer">ICP备案号：{{footer.icp}}</a>
+        <span>公安备案号：{{footer.police}}</span>
+      </div>
+    </div>
+
+  </div>
+</footer>

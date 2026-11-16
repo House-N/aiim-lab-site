@@ -1,0 +1,47 @@
+{
+  "institute": {
+    "name": "空天智能与智造研究所",
+    "nameEn": "Institute of Aerospace Intelligence & Advanced Manufacturing · NUAA",
+    "shortName": "空天智能与智造研究所・NUAA",
+    "logo": "imgs/logo_nuaa.png",
+    "logoAlt": "南京航空航天大学",
+    "tagline": "面向航空制造与维修检测，构建从三维数据到工程应用的研究与产品体系。欢迎联系开展科研与技术合作"
+  },
+  "navigation": [
+    { "name": "首页", "url": "index.html" },
+    { "name": "研究所", "url": "institute.html" },
+    {
+      "name": "产品",
+      "url": "products.html",
+      "children": [
+        { "name": "Aerobase 3D", "desc": "三维检测基础平台", "url": "aerobase.html" },
+        { "name": "Aerohand 3D", "desc": "手持式综合检测仪", "url": "aerohand.html" },
+        { "name": "Aerowave 3D", "desc": "大型曲面分析系统", "url": "aerowave.html" }
+      ]
+    },
+    { "name": "成果", "url": "achievements.html" },
+    { "name": "团队", "url": "team.html" },
+    { "name": "合作与招募 ↗", "url": "join.html", "cta": true }
+  ],
+  "footer": {
+    "quickLinks": [
+      { "name": "研究所简介", "url": "institute.html" },
+      { "name": "研究成果", "url": "achievements.html" },
+      { "name": "团队成员", "url": "team.html" },
+      { "name": "联系我们", "url": "join.html" }
+    ],
+    "friends": [
+      { "name": "南京航空航天大学", "url": "https://www.nuaa.edu.cn/" },
+      { "name": "南航计算机科学与技术学院", "url": "https://cs.nuaa.edu.cn/" },
+      { "name": "中国科学院物理研究所", "url": "https://www.iop.cas.cn/" },
+      { "name": "中国人民大学深圳研究院", "url": "https://sz.ruc.edu.cn/" }
+    ],
+    "email": "待填",
+    "address": "待补充",
+    "copyright": "© 2026 空天智能与智造研究所 · AIIM LAB",
+    "organizer": "主办单位：南京航空航天大学计算机科学与技术学院 / 软件学院",
+    "icp": "正式上线后补充",
+    "police": "正式上线后补充",
+    "beianUrl": "https://beian.miit.gov.cn/"
+  }
+}
