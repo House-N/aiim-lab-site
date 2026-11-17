@@ -24,12 +24,6 @@
     { "name": "合作与招募 ↗", "url": "join.html", "cta": true }
   ],
   "footer": {
-    "quickLinks": [
-      { "name": "研究所简介", "url": "institute.html" },
-      { "name": "研究成果", "url": "achievements.html" },
-      { "name": "团队成员", "url": "team.html" },
-      { "name": "联系我们", "url": "join.html" }
-    ],
     "friends": [
       { "name": "南京航空航天大学", "url": "https://www.nuaa.edu.cn/" },
       { "name": "南航计算机科学与技术学院", "url": "https://cs.nuaa.edu.cn/" },
@@ -37,9 +31,9 @@
       { "name": "中国人民大学深圳研究院", "url": "https://sz.ruc.edu.cn/" }
     ],
     "email": "待填",
-    "address": "待补充",
+    "phone": "待填",
+    "address": "待填",
     "copyright": "© 2026 空天智能与智造研究所 · AIIM LAB",
-    "organizer": "主办单位：南京航空航天大学计算机科学与技术学院 / 软件学院",
     "icp": "正式上线后补充",
     "police": "正式上线后补充",
     "beianUrl": "https://beian.miit.gov.cn/"

@@ -30,25 +30,7 @@
 
 .fusion-top{position:sticky;top:0;z-index:60}
 
-.site-footer{padding:36px 0 22px;background:#061c2b;color:#fff}
-.site-footer a{color:#fff;text-decoration:none}
-.footer-links{display:flex;flex-wrap:wrap;gap:10px 24px;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.16)}
-.footer-links a{display:inline-flex;align-items:center;gap:8px;font-size:13px;opacity:.82;transition:opacity .2s ease}
-.footer-links a:hover{opacity:1}
-.footer-links svg{width:16px;height:16px;flex:0 0 auto}
-.footer-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:15px;padding:36px 0 32px}
-.footer-brand-lock{display:flex;align-items:center;gap:14px}
-.footer-brand-lock img{width:46px;height:46px;object-fit:contain}
-.footer-brand-lock b{font-size:17px;letter-spacing:.01em}
-.footer-brand p{margin:0;max-width:640px;color:rgba(255,255,255,.66);font-size:13px;line-height:1.8}
-.footer-brand .footer-mail{color:rgba(255,255,255,.8);font-size:12px}
-.footer-brand .todo{display:inline-block;padding:1px 8px;border:1px dashed rgba(255,255,255,.45);border-radius:3px;font-size:11px}
-.footer-bottom{padding-top:16px;border-top:1px solid rgba(255,255,255,.16);text-align:center;color:rgba(255,255,255,.45);font-size:11px}
-
-@media(max-width:760px){
-  .footer-brand-lock{flex-direction:column;gap:10px}
-  .footer-brand-lock b{font-size:15px}
-}
+/* 页脚样式统一放在文件末尾「页脚（全站统一）」一节，此处不再重复定义。 */
 /* ════════════════════════════════════════════════════════
    全站底纹水印：每个区块一枚完整的大南航校徽
    —— 居中、不重复（no-repeat）。尺寸随区块高度自适应：
@@ -69,9 +51,13 @@
      assets/watermark-on-dark.png    #C6CBD0  深色区块
    重新生成：powershell -File scripts/make-watermark.ps1
 
-   ★ 尺寸统一：min(88%, 520px) —— 绝大多数区块都会顶到 520px，
-     所以各区块的校徽看起来一样大；只有高度不足 591px 的区块才会
-     按比例缩小，以免被裁切。
+   ★ 尺寸与滚动（2026-11-16 更新）：校徽按视口高度 140% 超大缩放，
+     居中裁切（上下超出屏幕的部分被裁掉），且水印图层
+     background-attachment: fixed —— 相对浏览器窗口固定，
+     滚动页面时校徽不动，全站看起来是同一枚。
+     具体覆盖规则见文件末尾「全站水印：超大铺屏 + 固定不随页面滚动」。
+     注意：iOS Safari 不支持 fixed 附着，手机上校徽会退回随滚动（不裁切，
+     尺寸照旧超大）。
 
    不加底纹的地方：
      .fusion-top    顶部导航
@@ -465,11 +451,6 @@
 
   .home-fullpage.fullpage-enabled .team-home-action {
     margin-top: 18px;
-  }
-
-  .home-fullpage.fullpage-enabled .site-footer {
-    display: flex;
-    align-items: center;
   }
 }
 
@@ -890,167 +871,8 @@
   box-shadow: 0 16px 38px rgba(9,36,52,.12);
 }
 
-/* ======== 页脚：友情链接与规范信息条 ======== */
-.footer-friends {
-  padding-bottom: 26px;
-}
+/* 页脚样式统一放在文件末尾「页脚（全站统一）」一节。 */
 
-.footer-friends-head {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 42px;
-  align-items: end;
-  margin-bottom: 20px;
-}
-
-.footer-friends-head small {
-  color: #70b2cc;
-  font: 700 10px ui-monospace, monospace;
-  letter-spacing: .16em;
-}
-
-.footer-friends-head h2 {
-  margin: 7px 0 0;
-  color: #fff;
-  font-size: clamp(26px, 3vw, 38px);
-}
-
-.footer-friends-head p {
-  margin: 0;
-  color: rgba(255,255,255,.58);
-  font-size: 12px;
-  line-height: 1.8;
-}
-
-.footer-friend-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid rgba(255,255,255,.16);
-  border-left: 1px solid rgba(255,255,255,.16);
-}
-
-.footer-friend-grid a {
-  min-height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
-  border-right: 1px solid rgba(255,255,255,.16);
-  border-bottom: 1px solid rgba(255,255,255,.16);
-  font-size: 12px;
-  line-height: 1.45;
-  transition: background .2s ease, color .2s ease;
-}
-
-.footer-friend-grid a:hover,
-.footer-friend-grid a:focus-visible {
-  color: #fff;
-  background: rgba(255,255,255,.08);
-}
-
-.footer-friend-grid i {
-  color: #70b2cc;
-  font-style: normal;
-}
-
-.footer-legal,
-.footer-records {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 18px;
-}
-
-.footer-bottom em {
-  color: rgba(255,255,255,.68);
-  font-style: normal;
-}
-
-.footer-records {
-  margin-top: 8px;
-}
-
-.footer-records a,
-.footer-records span {
-  color: rgba(255,255,255,.45);
-}
-
-@media (max-width: 900px) {
-  .footer-friends-head {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .footer-friend-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .footer-friend-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* 首页最后一屏：与正文一致的米白背景，保留南航校徽。 */
-.home-fullpage .site-footer {
-  color: var(--ink);
-  background: var(--paper);
-}
-
-.home-fullpage .site-footer a {
-  color: var(--ink);
-}
-
-.home-fullpage .footer-friends-head small {
-  color: var(--red);
-}
-
-.home-fullpage .footer-friends-head h2,
-.home-fullpage .footer-brand-lock b {
-  color: var(--ink);
-}
-
-.home-fullpage .footer-friends-head p,
-.home-fullpage .footer-brand p,
-.home-fullpage .footer-brand .footer-mail {
-  color: #68747b;
-}
-
-.home-fullpage .footer-friend-grid {
-  border-color: #cbc9c2;
-}
-
-.home-fullpage .footer-friend-grid a {
-  border-color: #cbc9c2;
-}
-
-.home-fullpage .footer-friend-grid a:hover,
-.home-fullpage .footer-friend-grid a:focus-visible {
-  color: #174d67;
-  background: rgba(255,255,255,.62);
-}
-
-.home-fullpage .footer-friend-grid i {
-  color: var(--red);
-}
-
-.home-fullpage .footer-links,
-.home-fullpage .footer-bottom {
-  border-color: #cbc9c2;
-}
-
-.home-fullpage .footer-brand .todo {
-  border-color: #9ba2a3;
-}
-
-.home-fullpage .footer-bottom,
-.home-fullpage .footer-bottom em,
-.home-fullpage .footer-records a,
-.home-fullpage .footer-records span {
-  color: #727c80;
-}
 
 /* ======== 全站字体与首页板块标题 ======== */
 html,
@@ -1059,10 +881,7 @@ body * {
   font-family: "Microsoft YaHei", "微软雅黑", sans-serif !important;
 }
 
-.footer-friend-grid a {
-  font-size: 15px;
-  font-weight: 700;
-}
+/* 旧版友情链接卡片（15px 加粗）已随页脚改版移除，字号统一在文件末尾定义。 */
 
 .section-head-single {
   display: block;
@@ -1434,4 +1253,489 @@ body * {
 }
 @media (max-width: 900px) {
   .result-block { --block-pad-x: 20px; padding-top: 22px; padding-bottom: 18px; }
+}
+
+/* ======== 团队页 · 魏明强重点卡（team-card--lg） ======== */
+/* 数据开关：content/team/01-weimingqiang.md 里的「卡片: 重点」字段，由 build-layout.mjs 加类 */
+.team-card--lg { grid-template-columns: 340px 1fr; gap: 36px; height: 640px; padding: 32px; }
+.team-card--lg .team-card-head h3 { font-size: 34px; }
+.team-card--lg .team-card-meta dd { font-size: 14px; }
+.team-card--lg .team-card-scroll p { font-size: 14px; line-height: 1.9; }
+/* 正文加粗：字重与 .cv-block h4 一致（600），颜色用近黑 --ink，在灰底正文里自然跳出 */
+.team-card-scroll b { font-weight: 600; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .team-card--lg { grid-template-columns: 240px 1fr; gap: 24px; height: 560px; padding: 24px; }
+  .team-card--lg .team-card-head h3 { font-size: 26px; }
+}
+@media (max-width: 640px) {
+  .team-card--lg { grid-template-columns: 128px 1fr; gap: 16px; height: 430px; padding: 16px; }
+  .team-card--lg .team-card-head h3 { font-size: 21px; }
+  .team-card--lg .team-card-scroll p { font-size: 13px; line-height: 1.75; }
+}
+
+/* ======== 全站水印：超大铺屏 + 固定不随页面滚动 ======== */
+/* 2026-11-16 调整：原方案是每区块一枚 520px 校徽、跟随滚动；
+   现改为超大校徽（1080×1080 原图按视口高度 140% 缩放），居中裁切——
+   上下（窄窗口时左右）超出屏幕的部分被自然裁掉，只露出校徽中段。
+   水印图层 background-attachment: fixed —— 相对浏览器窗口固定，
+   滚动页面时校徽不动，只有上面的内容在动。
+   校徽是 background 图层，天然绘制在文字/卡片之下，不影响任何内容。 */
+
+/* 普通区块（单层水印） */
+.fusion-research,
+.fusion-team-home,
+.page-section,
+.page-section.alt,
+.detail-hero-v2,
+.fusion-team,
+.fusion-products,
+.page-hero-v2,
+.page-section.dark,
+.home-fullpage .fusion-news,
+.home-fullpage .fusion-research,
+.home-fullpage .fusion-products,
+.home-fullpage .fusion-team-home,
+.inst-news {
+  background-size: auto 140vh;
+  background-attachment: fixed;
+  background-position: center center;
+}
+
+/* 渐变背景区块（水印 + 渐变双层）：水印层固定，渐变层照常滚动 */
+.fusion-news,
+.page-cta,
+.fusion-join,
+.fusion-hero {
+  background-size: auto 140vh, cover;
+  background-attachment: fixed, scroll;
+  background-position: center center, center center;
+}
+
+/* ════════════════════════════════════════════════════════
+   页脚（全站统一 · 紧凑三栏）
+   左：校徽 + 机构名 ｜ 中：地址 / 电话 / 邮箱 ｜ 右：友情链接
+   结构真源：partials/footer.html；文字：content/site.json
+   9 个页面共用同一套配色与间距，首页不再单独覆盖。
+   ════════════════════════════════════════════════════════ */
+.site-footer {
+  padding: 26px 0 16px;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+  background: #061c2b;
+  color: rgba(255, 255, 255, .66);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(230px, .95fr) minmax(270px, 1fr);
+  align-items: start;
+  gap: 18px 56px;
+  padding-bottom: 18px;
+}
+
+/* 左：校徽 + 机构名 */
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.footer-brand img {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.footer-brand b {
+  display: block;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.footer-brand small {
+  display: block;
+  max-width: 300px;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, .42);
+  font-size: 10px;
+  line-height: 1.55;
+  letter-spacing: .02em;
+}
+
+/* 中：地址与联系方式 */
+.footer-contact {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.footer-contact > div {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+}
+
+.footer-contact dt {
+  color: rgba(255, 255, 255, .4);
+  font-size: 11px;
+}
+
+.footer-contact dd {
+  margin: 0;
+  color: rgba(255, 255, 255, .78);
+  word-break: break-word;
+}
+
+.footer-contact .todo {
+  padding: 0 6px;
+  border: 1px dashed rgba(255, 255, 255, .3);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, .6);
+  font-size: 11px;
+}
+
+/* 右：友情链接 */
+.footer-friends {
+  min-width: 0;
+}
+
+.footer-friends > small {
+  display: block;
+  margin-bottom: 9px;
+  color: #70b2cc;
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+
+.footer-friend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 20px;
+}
+
+.footer-friend-grid a {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: rgba(255, 255, 255, .66);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  transition: color .2s ease;
+}
+
+.footer-friend-grid a:hover,
+.footer-friend-grid a:focus-visible {
+  color: #fff;
+}
+
+.footer-friend-grid i {
+  flex: 0 0 auto;
+  color: #70b2cc;
+  font-size: 9px;
+  font-style: normal;
+  opacity: .75;
+}
+
+/* 底栏：版权 + 备案 */
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .42);
+  font-size: 11px;
+}
+
+.footer-bottom a {
+  transition: color .2s ease;
+}
+
+.footer-bottom a:hover {
+  color: rgba(255, 255, 255, .82);
+}
+
+@media (max-width: 1000px) {
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 40px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .footer-friend-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand small {
+    max-width: none;
+  }
+}
+
+/* 首页整屏滚动：页脚按正常高度收尾，不再撑满一屏 */
+.home-fullpage.fullpage-enabled .site-footer.fullpage-panel {
+  min-height: 0;
+  scroll-snap-align: end;
+}
+
+/* ════════════════════════════════════════════════════════
+   右侧浮动快捷入口（全站 · 贴边竖条，可收起）
+   结构真源：partials/dock.html；改完跑 node scripts/build-layout.mjs
+   入口顺序：公众号 / 视频号 / B站 / 知乎 / 小红书 ｜ 邮箱 / 电话
+   像书脊一样贴住右缘，只圆左侧两角，滚动时不遮内容。
+   ════════════════════════════════════════════════════════ */
+.site-dock {
+  position: fixed;
+  z-index: 80;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dock-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 5px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-right: 0;
+  border-radius: 16px 0 0 16px;
+  background: rgba(6, 28, 43, .94);
+  box-shadow: -12px 16px 40px rgba(6, 28, 43, .26);
+  backdrop-filter: blur(10px);
+  transition: opacity .24s ease, transform .28s cubic-bezier(.2, .7, .2, 1);
+}
+
+.dock-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, .72);
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease;
+}
+
+.dock-item svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-item:hover,
+.dock-item:focus-visible {
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  outline: none;
+}
+
+.dock-item:active {
+  transform: translateY(1px);
+}
+
+.dock-sep {
+  width: 18px;
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(255, 255, 255, .16);
+}
+
+/* 悬浮文字提示：从图标左侧滑出（白底墨字，浅底深底上都清晰） */
+.dock-tip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #fff;
+  color: #13202b;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(6, 28, 43, .22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(5px, -50%);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.dock-item:hover .dock-tip,
+.dock-item:focus-visible .dock-tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+.dock-tip:after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  border: 5px solid transparent;
+  border-left-color: #fff;
+  transform: translateY(-50%);
+}
+
+/* 收起 / 展开 */
+.dock-collapse {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, .42);
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease;
+}
+
+.dock-collapse svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-collapse:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+}
+
+.dock-open {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: rgba(6, 28, 43, .94);
+  color: rgba(255, 255, 255, .8);
+  cursor: pointer;
+  box-shadow: -8px 12px 30px rgba(6, 28, 43, .24);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(140%, -50%);
+  transition: opacity .22s ease, transform .26s cubic-bezier(.2, .7, .2, 1), background .16s ease;
+}
+
+.dock-open svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.site-dock.is-collapsed .dock-strip {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(26px);
+}
+
+.site-dock.is-collapsed .dock-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+.site-dock.is-collapsed .dock-open:hover,
+.site-dock.is-collapsed .dock-open:focus-visible {
+  color: #fff;
+  background: rgba(13, 60, 94, .96);
+  outline: none;
+}
+
+/* 点击占位入口时的轻提示 */
+.dock-toast {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: 48px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #b43a32;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(6px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.site-dock.is-toasting .dock-toast {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 900px) {
+  .dock-item {
+    width: 31px;
+    height: 31px;
+  }
+
+  .dock-item svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dock-open {
+    width: 31px;
+    height: 40px;
+  }
+
+  /* 小屏没有空间放提示气泡，直接隐藏 */
+  .dock-tip,
+  .dock-toast {
+    display: none;
+  }
+}
+
+
+
+@media print {
+  .site-dock {
+    display: none;
+  }
 }

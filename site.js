@@ -173,3 +173,36 @@
     });
   });
 })();
+
+(() => {
+  // 右侧浮动快捷入口：可收起 + 占位入口的轻提示
+  const dock=document.querySelector('.site-dock'); if(!dock)return;
+  const collapse=dock.querySelector('.dock-collapse');
+  const open=dock.querySelector('.dock-open');
+  const toast=dock.querySelector('.dock-toast');
+  const KEY='aiim-dock-collapsed';
+  let toastTimer;
+
+  const setCollapsed=(value,persist=true)=>{
+    dock.classList.toggle('is-collapsed',value);
+    collapse?.setAttribute('aria-expanded',String(!value));
+    open?.setAttribute('aria-expanded',String(!value));
+    if(persist){try{localStorage.setItem(KEY,value?'1':'0');}catch(e){}}
+  };
+
+  // 记住用户上一次的选择，翻页也保持
+  try{ if(localStorage.getItem(KEY)==='1') setCollapsed(true,false); }catch(e){}
+  collapse?.addEventListener('click',()=>setCollapsed(true));
+  open?.addEventListener('click',()=>setCollapsed(false));
+
+  // 尚未接入真实链接的入口：点击给一句提示，避免看起来没反应
+  dock.querySelectorAll('[data-todo]').forEach(item=>{
+    item.addEventListener('click',()=>{
+      if(!toast)return;
+      toast.textContent=`${item.dataset.todo}入口待补充`;
+      dock.classList.add('is-toasting');
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>dock.classList.remove('is-toasting'),1800);
+    });
+  });
+})();

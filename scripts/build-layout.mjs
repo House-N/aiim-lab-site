@@ -16,10 +16,13 @@ const attr = esc;
 
 // 只有这些名字才会被当作「字段: 值」，正文里带冒号的句子不会被误读。
 const META_KEYS = new Set([
-  '照片', '分组', '研究方向', '所属单位',
+  '照片', '分组', '研究方向', '所属单位', '卡片',
   '日期', '栏目', '配图', '摘要',
   '年份', '作者', '发表', '链接'
 ]);
+
+// 正文里 **文字** 会渲染成 <b>（加粗），写法见协作说明第十二节。
+const bold = s => s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 
 function parseDoc(text) {
   const doc = { title: '', meta: {}, body: [], sections: [] };
@@ -58,8 +61,8 @@ function parseDoc(text) {
 function renderBody(lines) {
   const out = [];
   let para = [], list = [];
-  const flushP = () => { if (para.length) { out.push(`<p>${esc(para.join(' '))}</p>`); para = []; } };
-  const flushL = () => { if (list.length) { out.push('<ul>' + list.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'); list = []; } };
+  const flushP = () => { if (para.length) { out.push(`<p>${bold(esc(para.join(' ')))}</p>`); para = []; } };
+  const flushL = () => { if (list.length) { out.push('<ul>' + list.map(x => `<li>${bold(esc(x))}</li>`).join('') + '</ul>'); list = []; } };
   for (const line of lines) {
     if (line === '') { flushP(); flushL(); continue; }
     if (line.startsWith('- ')) { flushP(); list.push(line.slice(2).trim()); }
@@ -74,6 +77,7 @@ function renderTeamCard(doc) {
   const name = doc.title;
   const photo = m['照片'] || '';
   const isStudent = m['分组'] === '学生';
+  const featured = m['卡片'] === '重点';
   const photoHtml = photo
     ? `<div class="team-card-photo"><img src="${attr(photo)}" alt="${attr(name)}"></div>`
     : `<div class="team-card-photo photo-empty"><span class="sr-only">${attr(name)}本人照片待补充</span></div>`;
@@ -90,7 +94,7 @@ function renderTeamCard(doc) {
     bodyHtml = renderBody(doc.body);
     if (/待补充/.test(doc.body.join(''))) bodyHtml = bodyHtml.replace('<p>', '<p class="cv-empty">');
   }
-  return `<article class="team-card${isStudent ? ' team-card--sm' : ''}">
+  return `<article class="team-card${isStudent ? ' team-card--sm' : ''}${featured ? ' team-card--lg' : ''}">
       ${photoHtml}
       <div class="team-card-body">
         <div class="team-card-head">
@@ -189,19 +193,32 @@ const vars = {
   'site.tagline': esc(site.institute.tagline),
   navigation: renderNav(site.navigation),
   friends: f.friends.map(x => `<a href="${attr(x.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(x.name)}</span><i>↗</i></a>`).join('\n        '),
-  footerLinks: f.quickLinks.map(x => `<a href="${attr(x.url)}">${esc(x.name)}</a>`).join('\n      '),
   'footer.email': esc(f.email),
+  'footer.phone': esc(f.phone),
   'footer.address': esc(f.address),
   'footer.copyright': esc(f.copyright),
-  'footer.organizer': esc(f.organizer),
   'footer.icp': esc(f.icp),
   'footer.police': esc(f.police),
   'footer.beianUrl': attr(f.beianUrl)
 };
 const header = fill(await read(partials, 'header.html'), vars);
 const footer = fill(await read(partials, 'footer.html'), vars);
-const left = (header + footer).match(/\{\{[\w.]+\}\}/g);
+const dock = fill(await read(partials, 'dock.html'), vars);
+const left = (header + footer + dock).match(/\{\{[\w.]+\}\}/g);
 if (left) throw new Error(`模板里还有没填上的占位符：${[...new Set(left)].join(', ')}`);
+
+// 右侧浮动快捷入口：第一次自动插到页脚标记之前，之后按 SITE_DOCK 标记幂等替换。
+function applyDock(html, markup) {
+  const block = `<!-- SITE_DOCK -->\n${String(markup).trim()}\n<!-- /SITE_DOCK -->`;
+  const existing = /<!-- SITE_DOCK -->[\s\S]*?<!-- \/SITE_DOCK -->/;
+  if (existing.test(html)) return html.replace(existing, () => block);
+  const index = ['<!-- SITE_FOOTER -->', '<footer class="site-footer"']
+    .map(a => html.indexOf(a))
+    .filter(i => i >= 0)
+    .sort((a, b) => a - b)[0];
+  if (index === undefined) return html;
+  return html.slice(0, index) + block + '\n' + html.slice(index);
+}
 
 const teachers = team.filter(d => d.meta['分组'] !== '学生').map(renderTeamCard).join('\n\n    ');
 const students = team.filter(d => d.meta['分组'] === '学生').map(renderTeamCard).join('\n\n      ');
@@ -248,6 +265,7 @@ for (const page of pages) {
     if (next === null) missing.push(`${page} → ${marker}`);
     else after = next;
   }
+  after = applyDock(after, dock);
   if (after !== before) { await writeFile(path, after, 'utf8'); changed += 1; }
 }
 if (missing.length) {
