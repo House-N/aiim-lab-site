@@ -4,6 +4,7 @@
 import { readdir, readFile, writeFile, unlink, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const content = resolve(root, 'content');
@@ -215,6 +216,15 @@ function fill(tpl, vars) {
 
 const read = async (...parts) => readFile(resolve(...parts), 'utf8');
 
+// ══ 缓存击穿：site.css / site.js 内容一变，引用自动带新版本号，浏览器就会重新下载 ══
+const assetHash = async name => createHash('sha1')
+  .update(await readFile(resolve(root, name))).digest('hex').slice(0, 8);
+const assetVersion = { css: await assetHash('site.css'), js: await assetHash('site.js') };
+// 匹配 href/src="site.css"（可带 ../ 前缀、可带旧 ?v=），统一替换成当前版本号。
+const versionize = html => html
+  .replace(/((?:href|src)="(?:\.\.\/)?site\.css)(?:\?v=[0-9a-f]+)?"/g, `$1?v=${assetVersion.css}"`)
+  .replace(/((?:src)="(?:\.\.\/)?site\.js)(?:\?v=[0-9a-f]+)?"/g, `$1?v=${assetVersion.js}"`);
+
 let site;
 try {
   site = JSON.parse(await read(content, 'site.json'));
@@ -322,7 +332,7 @@ for (const page of pages) {
     if (next === null) missing.push(`${page} → ${marker}`);
     else after = next;
   }
-  after = applyDock(after, dock);
+  after = versionize(applyDock(after, dock));
   if (after !== before) { await writeFile(path, after, 'utf8'); changed += 1; }
 }
 if (missing.length) {
@@ -353,7 +363,7 @@ for (const [i, s] of news.sections.entries()) {
     'news.image': '<figure class="news-article-figure"><span>配图待补充</span></figure>',
     'news.body': body
   });
-  await writeFile(resolve(newsDir, `${slugs[i]}.html`), page, 'utf8');
+  await writeFile(resolve(newsDir, `${slugs[i]}.html`), versionize(page), 'utf8');
 }
 // 新闻被删掉后，顺手清掉对应的旧详情页，不留死链。
 const existing = (await readdir(newsDir)).filter(x => x.endsWith('.html'));
