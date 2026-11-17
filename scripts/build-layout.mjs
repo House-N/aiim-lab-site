@@ -1,7 +1,7 @@
 // 从 content/ 读取内容与配置，生成页面内容块并注入所有 HTML。
 // 幂等：只替换 <!-- 标记 --> 与 <!-- /标记 --> 之间的内容，可以反复运行。
 // 用法：在网站根目录执行  node scripts/build-layout.mjs
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile, unlink, mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,7 +17,7 @@ const attr = esc;
 // 只有这些名字才会被当作「字段: 值」，正文里带冒号的句子不会被误读。
 const META_KEYS = new Set([
   '照片', '分组', '研究方向', '所属单位', '卡片',
-  '日期', '栏目', '配图', '摘要',
+  '编号', '日期', '栏目', '配图', '摘要',
   '年份', '作者', '发表', '链接'
 ]);
 
@@ -108,13 +108,61 @@ function renderTeamCard(doc) {
     </article>`;
 }
 
-function renderNews(doc) {
+// 新闻详情页网址名：优先用「编号」，没写就用日期，再兜底 news-序号。
+function newsSlug(section, index, used) {
+  const raw = section.meta['编号'] || section.meta['日期'] || `news-${index + 1}`;
+  let slug = String(raw).toLowerCase().trim().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '');
+  if (!slug) slug = `news-${index + 1}`;
+  let unique = slug, n = 2;
+  while (used.has(unique)) unique = `${slug}-${n++}`;
+  used.add(unique);
+  return unique;
+}
+
+function renderNews(doc, slugs) {
   return doc.sections.map((s, i) => {
     const m = s.meta;
     const [y, mo, d] = (m['日期'] || '').split('-');
     const dateHtml = (y && mo && d) ? `${y}<br>${mo}.${d}` : esc(m['日期'] || '');
-    return `<button class="news-item${i === 0 ? ' active' : ''}" type="button" data-image="${attr(m['配图'] || '')}" data-kicker="${attr(m['栏目'] || '')}" data-title="${attr(s.title)}" data-summary="${attr(m['摘要'] || '')}"><span class="news-date">${dateHtml}</span><b>${esc(s.title)}</b><i>↗</i></button>`;
+    return `<a class="news-item${i === 0 ? ' active' : ''}" href="news/${slugs[i]}.html" data-image="${attr(m['配图'] || '')}" data-kicker="${attr(m['栏目'] || '')}" data-title="${attr(s.title)}" data-summary="${attr(m['摘要'] || '')}"><span class="news-date">${dateHtml}</span><b>${esc(s.title)}</b><i>↗</i></a>`;
   }).join('\n            ');
+}
+
+// 新闻列表页：每条一行（日期 / 栏目 / 标题 / 摘要），搜索用 data-search。
+function renderNewsArchive(doc, slugs) {
+  return doc.sections.map((s, i) => {
+    const m = s.meta;
+    const date = m['日期'] || '';
+    const search = [s.title, m['栏目'] || '', date, m['摘要'] || ''].join(' ');
+    return `<a class="news-row" href="news/${slugs[i]}.html" data-search="${attr(search)}"><time datetime="${attr(date)}">${esc(date || '待补充')}</time><div><small>${esc(m['栏目'] || 'NEWS')}</small><h3>${esc(s.title)}</h3><p>${esc(m['摘要'] || '')}</p></div><i>↗</i></a>`;
+  }).join('\n        ');
+}
+
+// 研究所页：新闻轮播（前 4 条）与右侧最新动态列表，全部跳详情页。
+function renderInstCarousel(doc, slugs) {
+  return doc.sections.slice(0, 4).map((s, i) => {
+    const m = s.meta;
+    return `<article class="inst-slide">
+                <img src="${attr(m['配图'] || '')}" alt="${attr(s.title)}">
+                <div class="inst-slide-overlay">
+                  <span class="inst-cat">${esc(m['栏目'] || '')}</span>
+                  <h3><a href="news/${slugs[i]}.html">${esc(s.title)}</a></h3>
+                  <time datetime="${attr(m['日期'] || '')}">${esc(m['日期'] || '')}</time>
+                </div>
+              </article>`;
+  }).join('\n              ');
+}
+
+function renderInstRail(doc, slugs) {
+  const items = doc.sections.map((s, i) => {
+    const date = s.meta['日期'] || '';
+    const md = date.length >= 10 ? date.slice(5).replace('-', '-') : date;
+    return `<li><time datetime="${attr(date)}">${esc(md)}</time><a href="news/${slugs[i]}.html">${esc(s.title)}</a></li>`;
+  }).join('\n            ');
+  return `<div class="inst-rail-head"><strong>最新动态</strong><a href="news.html">全部 ↗</a></div>
+          <ul>
+            ${items}
+          </ul>`;
 }
 
 function renderNewsHero(doc) {
@@ -141,22 +189,22 @@ function renderDetails(doc) {
               </details>`).join('\n              ');
 }
 
-function renderNav(items) {
+function renderNav(items, prefix = '') {
   return items.map(item => {
     if (item.children) {
       const children = item.children
-        .map(c => `<a href="${attr(c.url)}"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></a>`)
+        .map(c => `<a href="${attr(prefix + c.url)}"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></a>`)
         .join('\n          ');
       return `<div class="nav-group">
-        <a class="nav-parent" href="${attr(item.url)}">${esc(item.name)} <span>⌄</span></a>
+        <a class="nav-parent" href="${attr(prefix + item.url)}">${esc(item.name)} <span>⌄</span></a>
         <div class="nav-dropdown">
           <small>PRODUCT MATRIX</small>
           ${children}
         </div>
       </div>`;
     }
-    if (item.cta) return `<a class="nav-cta" href="${attr(item.url)}">${esc(item.name)}</a>`;
-    return `<a href="${attr(item.url)}">${esc(item.name)}</a>`;
+    if (item.cta) return `<a class="nav-cta" href="${attr(prefix + item.url)}">${esc(item.name)}</a>`;
+    return `<a href="${attr(prefix + item.url)}">${esc(item.name)}</a>`;
   }).join('\n      ');
 }
 
@@ -184,14 +232,16 @@ const team = [];
 for (const file of teamFiles) team.push(parseDoc(await read(content, 'team', file)));
 
 const f = site.footer;
-const vars = {
+// prefix 用于子目录页面（如 news/xxx.html）：站内链接补 ../ 前缀。
+const buildVars = (prefix = '') => ({
   'site.name': esc(site.institute.name),
   'site.nameEn': esc(site.institute.nameEn),
   'site.shortName': esc(site.institute.shortName),
-  'site.logo': attr(site.institute.logo),
+  'site.logo': attr(prefix + site.institute.logo),
   'site.logoAlt': esc(site.institute.logoAlt),
   'site.tagline': esc(site.institute.tagline),
-  navigation: renderNav(site.navigation),
+  'site.indexUrl': attr(prefix + 'index.html'),
+  navigation: renderNav(site.navigation, prefix),
   friends: f.friends.map(x => `<a href="${attr(x.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(x.name)}</span><i>↗</i></a>`).join('\n        '),
   'footer.email': esc(f.email),
   'footer.phone': esc(f.phone),
@@ -200,10 +250,10 @@ const vars = {
   'footer.icp': esc(f.icp),
   'footer.police': esc(f.police),
   'footer.beianUrl': attr(f.beianUrl)
-};
-const header = fill(await read(partials, 'header.html'), vars);
-const footer = fill(await read(partials, 'footer.html'), vars);
-const dock = fill(await read(partials, 'dock.html'), vars);
+});
+const header = fill(await read(partials, 'header.html'), buildVars());
+const footer = fill(await read(partials, 'footer.html'), buildVars());
+const dock = fill(await read(partials, 'dock.html'), buildVars());
 const left = (header + footer + dock).match(/\{\{[\w.]+\}\}/g);
 if (left) throw new Error(`模板里还有没填上的占位符：${[...new Set(left)].join(', ')}`);
 
@@ -222,8 +272,15 @@ function applyDock(html, markup) {
 
 const teachers = team.filter(d => d.meta['分组'] !== '学生').map(renderTeamCard).join('\n\n    ');
 const students = team.filter(d => d.meta['分组'] === '学生').map(renderTeamCard).join('\n\n      ');
+// 每条新闻的详情页文件名（news/<编号>.html），全站引用保持一致。
+const slugs = [];
+const usedSlugs = new Set();
+news.sections.forEach((s, i) => slugs.push(newsSlug(s, i, usedSlugs)));
+
 const blocks = {
-  'index.html': { NEWS_HERO: renderNewsHero(news), NEWS_LIST: renderNews(news) },
+  'index.html': { NEWS_HERO: renderNewsHero(news), NEWS_LIST: renderNews(news, slugs) },
+  'institute.html': { INST_CAROUSEL: renderInstCarousel(news, slugs), INST_RAIL: renderInstRail(news, slugs) },
+  'news.html': { NEWS_ARCHIVE: renderNewsArchive(news, slugs) },
   'team.html': { TEAM_TEACHERS: teachers, TEAM_STUDENTS: students },
   'achievements.html': {
     PAPERS_COUNT: `${papers.sections.length} 项`,
@@ -272,4 +329,36 @@ if (missing.length) {
   console.error(`以下页面缺少生成标记，相关内容没有更新：\n  ${missing.join('\n  ')}`);
   process.exitCode = 1;
 }
-console.log(`内容已生成：${pages.length} 个页面，本次更新 ${changed} 个；成员 ${team.length} 人，新闻 ${news.sections.length} 条，论文 ${papers.sections.length} 篇，专利 ${patents.sections.length} 类，项目 ${projects.sections.length} 类，奖项 ${awards.sections.length} 类`);
+
+// ══ 新闻详情页：news/<编号>.html，由 content/news.md 每个二级小节生成 ══
+const newsDir = resolve(root, 'news');
+await mkdir(newsDir, { recursive: true });
+const detailTpl = await read(partials, 'news-detail.html');
+const innerVars = buildVars('../');
+const innerHeader = fill(await read(partials, 'header.html'), innerVars);
+const innerFooter = fill(await read(partials, 'footer.html'), innerVars);
+const innerDock = fill(await read(partials, 'dock.html'), innerVars);
+for (const [i, s] of news.sections.entries()) {
+  const m = s.meta;
+  const body = s.body.length ? renderBody(s.body) : '<p class="news-placeholder">正文内容待补充，正式上线前填写。</p>';
+  const page = fill(detailTpl, {
+    'page.header': innerHeader,
+    'page.footer': innerFooter,
+    'page.dock': innerDock,
+    'news.title': esc(s.title),
+    'news.kicker': esc(m['栏目'] || 'NEWS'),
+    'news.date': esc(m['日期'] || '待补充'),
+    'news.dateAttr': attr(m['日期'] || ''),
+    'news.summary': esc(m['摘要'] || ''),
+    'news.image': '<figure class="news-article-figure"><span>配图待补充</span></figure>',
+    'news.body': body
+  });
+  await writeFile(resolve(newsDir, `${slugs[i]}.html`), page, 'utf8');
+}
+// 新闻被删掉后，顺手清掉对应的旧详情页，不留死链。
+const existing = (await readdir(newsDir)).filter(x => x.endsWith('.html'));
+for (const file of existing) {
+  if (!slugs.includes(file.replace(/\.html$/, ''))) await unlink(resolve(newsDir, file));
+}
+
+console.log(`内容已生成：${pages.length} 个页面，本次更新 ${changed} 个；成员 ${team.length} 人，新闻 ${news.sections.length} 条（详情页 ${slugs.length} 个，见 news/），论文 ${papers.sections.length} 篇，专利 ${patents.sections.length} 类，项目 ${projects.sections.length} 类，奖项 ${awards.sections.length} 类`);

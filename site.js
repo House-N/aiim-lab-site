@@ -42,11 +42,33 @@
   addEventListener('resize',()=>zones.forEach(sync));
 })();
 (() => {
+  // 首页新闻：悬停/聚焦时左侧大图跟着切换；点击直接跳到对应详情页，不做拦截。
   const visual=document.querySelector('.news-visual'); if(!visual)return;
   const image=visual.querySelector('img'),kicker=document.querySelector('#newsKicker'),title=document.querySelector('#newsTitle'),summary=document.querySelector('#newsSummary');
   const items=[...document.querySelectorAll('.news-item')];
   function show(item){if(item.classList.contains('active'))return;items.forEach(node=>node.classList.toggle('active',node===item));visual.classList.add('is-changing');const preload=new Image();preload.onload=()=>{image.src=item.dataset.image;image.alt=item.dataset.title;kicker.textContent=item.dataset.kicker;title.textContent=item.dataset.title;summary.textContent=item.dataset.summary;requestAnimationFrame(()=>visual.classList.remove('is-changing'));};preload.src=item.dataset.image;}
-  items.forEach(item=>{item.addEventListener('mouseenter',()=>show(item));item.addEventListener('focus',()=>show(item));item.addEventListener('click',()=>show(item));});
+  items.forEach(item=>{item.addEventListener('mouseenter',()=>show(item));item.addEventListener('focus',()=>show(item));});
+})();
+
+(() => {
+  // 新闻列表页：按标题 / 栏目 / 日期 / 摘要即时过滤
+  const list=document.querySelector('.news-rows'); if(!list)return;
+  const input=document.getElementById('newsSearch');
+  const count=document.getElementById('newsCount');
+  const empty=document.querySelector('.news-empty');
+  const rows=[...list.querySelectorAll('.news-row')];
+  const sync=()=>{
+    const q=(input?.value||'').trim().toLowerCase();
+    let shown=0;
+    rows.forEach(row=>{
+      const hit=!q||(`${row.dataset.search||''} ${row.textContent}`).toLowerCase().includes(q);
+      row.hidden=!hit; if(hit)shown++;
+    });
+    if(empty)empty.hidden=shown>0;
+    if(count)count.textContent=q?`${shown} / ${rows.length} 条`:`共 ${rows.length} 条`;
+  };
+  input?.addEventListener('input',sync);
+  sync();
 })();
 
 (() => {

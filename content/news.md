@@ -1,10 +1,13 @@
 # 首页新闻
 
-<!-- 每条新闻一个 ## 小节。加新闻就复制一整段改内容；第一条会作为默认高亮项。 -->
+<!-- 每条新闻一个 ## 小节。加新闻就复制一整段改内容；第一条会作为首页默认高亮项。 -->
 <!-- 日期格式 2026-10-08，网页上会自动显示成两行。 -->
+<!-- 「编号」是新闻详情页的网址名（news/编号.html），用小写英文、数字和中划线。不写也可以，会自动用日期加序号。 -->
+<!-- 小节下面直接写正文段落（可以用 **加粗**、- 列表）就是详情页的内容；暂时不写则详情页显示「正文内容待补充」占位。 -->
 
 ## 三维检测系统完成新一轮现场验证
 
+编号: 2026-10-08-system-validation
 日期: 2026-10-08
 栏目: RESEARCH UPDATE · 示例内容
 配图: assets/hero-structured-light.webp
@@ -12,6 +15,7 @@
 
 ## 团队开展复杂曲面测量联合技术交流
 
+编号: 2026-09-26-joint-exchange
 日期: 2026-09-26
 栏目: ACADEMIC EXCHANGE · 示例内容
 配图: assets/hero-robotic-scan.webp
@@ -19,6 +23,7 @@
 
 ## 点云几何处理研究取得阶段性进展
 
+编号: 2026-09-12-point-cloud-progress
 日期: 2026-09-12
 栏目: RESEARCH PROGRESS · 示例内容
 配图: assets/hero-point-cloud.webp
@@ -26,6 +31,7 @@
 
 ## Aerohand 3D 完成便携式检测流程测试
 
+编号: 2026-08-30-aerohand-test
 日期: 2026-08-30
 栏目: PRODUCT TEST · 示例内容
 配图: assets/hero-handheld.webp
@@ -33,6 +39,7 @@
 
 ## 研究所完成阶段性成果与工程应用梳理
 
+编号: 2026-08-12-milestone-review
 日期: 2026-08-12
 栏目: LAB NEWS · 示例内容
 配图: assets/hero-structured-light.webp

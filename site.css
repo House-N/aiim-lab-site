@@ -1739,3 +1739,124 @@ body * {
     display: none;
   }
 }
+
+/* ════════════════════════════════════════════════════════
+   新闻：列表页（可搜索）与详情页
+   数据来源：content/news.md（每条一个 ## 小节），构建脚本
+   生成 news/<编号>.html 详情页并注入列表，改完跑 node scripts/build-layout.mjs
+   ════════════════════════════════════════════════════════ */
+
+/* 首页新闻条目从 button 换成 a，保持原样式 */
+a.news-item { text-decoration: none; }
+
+/* 研究所页轮播标题变成链接 */
+.inst-slide-overlay h3 a { color: inherit; }
+.inst-slide-overlay h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── 列表页 news.html ── */
+.news-list-page .page-section { padding: 56px 0 88px; }
+.news-archive-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px 40px;
+  margin-bottom: 26px;
+}
+.news-archive-head .eyebrow { color: #b43a32; }
+.news-archive-title { margin: 8px 0 0; font-size: clamp(32px, 4vw, 50px); letter-spacing: -.03em; line-height: 1.05; }
+.news-search { min-width: 260px; }
+.news-search input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #c3cbc9;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+}
+.news-search input:focus {
+  border-color: #0d3c5e;
+  outline: 2px solid rgba(13, 60, 94, .25);
+  outline-offset: 1px;
+}
+.news-search input::placeholder { color: #9aa4a7; }
+.news-search-count { display: block; margin-top: 7px; color: #8a9497; font: 11px ui-monospace, monospace; text-align: right; }
+
+.news-rows { border-top: 1px solid #c8cccd; }
+.news-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 26px;
+  gap: 26px;
+  align-items: center;
+  padding: 24px 18px;
+  border-bottom: 1px solid #d5d9d7;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.news-row:hover,
+.news-row:focus-visible {
+  background: #fff;
+  box-shadow: inset 4px 0 #b63e37;
+  outline: none;
+}
+.news-row time { color: #a63c35; font: 11px/1.6 ui-monospace, monospace; }
+.news-row small { color: #5c7a89; font: 10px ui-monospace, monospace; letter-spacing: .12em; }
+.news-row h3 { margin: 7px 0 8px; font-size: 19px; line-height: 1.45; }
+.news-row p { margin: 0; color: #68757b; font-size: 13px; line-height: 1.7; }
+.news-row i { color: #1b536d; font-style: normal; }
+.news-empty { padding: 46px 0; color: #68757b; font-size: 14px; }
+
+/* ── 详情页 news/*.html ── */
+.news-detail-page .page-section { padding: 0; }
+.news-article { padding: 46px 0 84px; }
+.news-article-head small { color: #a63c35; font: 700 10px ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+.news-article-head h1 { margin: 14px 0 10px; max-width: 820px; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.22; letter-spacing: -.02em; }
+.news-article-head time { display: block; color: #68757b; font: 12px ui-monospace, monospace; }
+.news-article-summary {
+  margin: 22px 0 0;
+  max-width: 780px;
+  padding-left: 16px;
+  border-left: 3px solid #b63e37;
+  color: #3d4a52;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.news-article-figure {
+  margin: 30px 0;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #b7c2c6;
+  border-radius: 12px;
+  background: repeating-linear-gradient(45deg, #f6f5f1, #f6f5f1 14px, #f0efe9 14px, #f0efe9 28px);
+  color: #97a3a6;
+}
+.news-article-figure span { font: 12px ui-monospace, monospace; letter-spacing: .22em; }
+.news-article-body { max-width: 780px; color: #2c3940; font-size: 15px; line-height: 1.95; }
+.news-article-body p { margin: 0 0 1.1em; }
+.news-article-body b { color: #13202b; }
+.news-placeholder {
+  margin: 0;
+  padding: 34px 24px;
+  border: 1px dashed #b7c2c6;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .55);
+  color: #97a3a6;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .news-archive-head { flex-direction: column; align-items: stretch; }
+  .news-row { grid-template-columns: 84px minmax(0, 1fr) 18px; gap: 14px; padding: 18px 12px; }
+  .news-row h3 { font-size: 16px; }
+  .news-article { padding: 30px 0 64px; }
+  .news-article-figure { aspect-ratio: 4 / 3; }
+}
+
+/* 详情页副导航避开吸顶的页头 */
+.news-detail-page .subnav { top: 84px; }
+
+/* 搜索过滤：hidden 属性会被 display:grid 覆盖，这里强制隐藏 */
+.news-row[hidden] { display: none; }

@@ -20,6 +20,7 @@
       ]
     },
     { "name": "成果", "url": "achievements.html" },
+    { "name": "新闻", "url": "news.html" },
     { "name": "团队", "url": "team.html" },
     { "name": "合作与招募 ↗", "url": "join.html", "cta": true }
   ],
