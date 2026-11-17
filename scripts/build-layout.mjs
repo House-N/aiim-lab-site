@@ -129,13 +129,18 @@ function renderNews(doc, slugs) {
   }).join('\n            ');
 }
 
-// 新闻列表页：每条一行（日期 / 栏目 / 标题 / 摘要），搜索用 data-search。
+// 新闻列表页：卡片式条目，左侧日期放大成「日 / 月」两行，搜索用 data-search。
 function renderNewsArchive(doc, slugs) {
   return doc.sections.map((s, i) => {
     const m = s.meta;
     const date = m['日期'] || '';
-    const search = [s.title, m['栏目'] || '', date, m['摘要'] || ''].join(' ');
-    return `<a class="news-row" href="news/${slugs[i]}.html" data-search="${attr(search)}"><time datetime="${attr(date)}">${esc(date || '待补充')}</time><div><small>${esc(m['栏目'] || 'NEWS')}</small><h3>${esc(s.title)}</h3><p>${esc(m['摘要'] || '')}</p></div><i>↗</i></a>`;
+    const [y, mo, d] = date.split('-');
+    const month = mo ? `${Number(mo)}月` : '';
+    const dateHtml = (y && mo && d)
+      ? `<span class="news-row-day">${esc(d)}</span><span class="news-row-month">${esc(month)}</span>`
+      : `<span class="news-row-day">--</span><span class="news-row-month">${esc(date || '待补充')}</span>`;
+    const search = [s.title, m['栏目'] || '', date, month, m['摘要'] || ''].join(' ');
+    return `<a class="news-row" href="news/${slugs[i]}.html" data-search="${attr(search)}"><time class="news-row-date" datetime="${attr(date)}">${dateHtml}</time><div class="news-row-body"><small>${esc(m['栏目'] || 'NEWS')}</small><h3>${esc(s.title)}</h3><p>${esc(m['摘要'] || '')}</p></div><i>↗</i></a>`;
   }).join('\n        ');
 }
 
