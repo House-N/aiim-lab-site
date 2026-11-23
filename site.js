@@ -1,7 +1,9 @@
 (() => {
   const toggle=document.querySelector('.mobile-toggle'); const nav=document.querySelector('.fusion-top .nav');
   if(toggle&&nav){toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});}
-  document.querySelectorAll('.nav-group').forEach(group=>{const parent=group.querySelector('.nav-parent');parent?.addEventListener('click',e=>{if(matchMedia('(max-width:900px)').matches){e.preventDefault();group.classList.toggle('open');}});});
+  // ≤900px 时导航已是固定底部的标签栏（下拉在底栏里隐藏、不展开），
+  // 「产品」就是普通链接，直接进 products.html 再从页面卡片选产品，
+  // 所以这里不再拦截点击。桌面端仍靠 hover / focus-within 展开下拉。
   /* 导航高亮：当前页面对应的导航项加 is-current（产品详情页归到「产品」，新闻详情页归到「新闻」） */
   (()=>{
     const segs=location.pathname.split('/').filter(Boolean);
@@ -298,8 +300,15 @@
   //（研究所页整页锁死无滚动条，所以那边看不出问题，其他页面都会被挡一截）。
   const vw=()=>document.documentElement.clientWidth;
   const vh=()=>document.documentElement.clientHeight;
+  // 手机端导航是固定贴底的标签栏，浮动栏拖到底时要停在它上面，别被压住
+  const navBar=document.querySelector('.fusion-top .nav');
+  const bottomBarH=()=>{
+    if(!navBar)return 0;
+    if(getComputedStyle(navBar).position!=='fixed')return 0;
+    return navBar.getBoundingClientRect().height;
+  };
   const edgeX=()=>Math.max(0,vw()-dock.getBoundingClientRect().width);
-  const clampY=y=>clamp(y,0,Math.max(0,vh()-dock.getBoundingClientRect().height));
+  const clampY=y=>clamp(y,0,Math.max(0,vh()-bottomBarH()-dock.getBoundingClientRect().height));
   const place=(x,y)=>{
     dock.style.left=`${Math.round(x)}px`;
     dock.style.top=`${Math.round(y)}px`;
@@ -347,7 +356,7 @@
       try{dock.setPointerCapture(e.pointerId);}catch(err){}
     }
     place(clamp(drag.originX+dx,0,Math.max(0,vw()-drag.w)),
-          clamp(drag.originY+dy,0,Math.max(0,vh()-drag.h)));
+          clamp(drag.originY+dy,0,Math.max(0,vh()-bottomBarH()-drag.h)));
     e.preventDefault();
   });
 

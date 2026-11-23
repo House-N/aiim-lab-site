@@ -2249,3 +2249,120 @@ a.news-item { text-decoration: none; }
   border-radius: 1px;
   background: var(--red);
 }
+
+/* ════════════════════════════════════════════════════════════════
+   手机端导航：顶部菜单改为「底部标签栏」  2026-11-23
+   ────────────────────────────────────────────────────────────────
+   · ≤900px 时 .fusion-top .nav 从「MENU 展开的下拉面板」变成
+     固定贴底的横向标签栏；顶部只留机构名与校徽。
+   · 当前页面对应项由 site.js 加 .is-current（产品详情页归「产品」，
+     新闻详情页归「新闻」），这里把它做成「红色文字 + 顶部指示条」，
+     因为栏是 fixed，滚动/切页期间高亮始终可见。
+   · 产品下拉在底栏不展开：底栏里「产品」就是普通链接，点进产品页后
+     再从页面里的三个产品卡进入详情（下拉在 <900px 会被隐藏）。
+   · 页面底部留出 --mnav-h 的空间，页脚背景一起延长，不留色差缝。
+   ════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+  :root {
+    --mnav-h: calc(54px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 顶部不再需要 MENU 按钮：导航常驻底部 */
+  .fusion-top .mobile-toggle { display: none !important; }
+
+  /* 顶部栏本身要压在内容与右侧浮动栏之上，避免标签栏被挡 */
+  .fusion-top { z-index: 92; }
+
+  /* ── 标签栏本体：覆盖 ≤900px 原有的「绝对定位下拉面板」 ── */
+  .fusion-top .nav {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 92;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+    height: auto;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    border-bottom: 0;
+    background: rgba(6, 28, 43, .97);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, .34);
+  }
+
+  /* 每一项：等宽、竖排、可点区域至少 54px 高 */
+  .fusion-top .nav > a,
+  .fusion-top .nav .nav-parent,
+  .fusion-top .nav .nav-group {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 54px;
+    padding: 0 2px !important;
+    color: rgba(234, 242, 245, .62);
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: .04em;
+    text-align: center;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .2s ease;
+  }
+  .fusion-top .nav .nav-group { padding: 0 !important; }
+  .fusion-top .nav .nav-parent { width: 100%; }
+
+  /* 产品下拉在底栏不展开 */
+  .fusion-top .nav .nav-parent > span { display: none; }
+  .fusion-top .nav-dropdown { display: none !important; }
+
+  /* ── 当前页面：红色 + 顶部指示条（滚动时也一直亮着） ── */
+  body .fusion-top .nav a.is-current {
+    color: var(--red);
+    font-weight: 600;
+  }
+  body .fusion-top .nav a.is-current::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 26px;
+    height: 2px;
+    margin-left: -13px;
+    background: var(--red);
+    border-radius: 0 0 2px 2px;
+    box-shadow: 0 0 12px rgba(228, 88, 78, .75);
+  }
+  /* 桌面版那根「悬挂在 7px 下方」的下划线在底栏里会跑到屏幕外，关掉 */
+  body .fusion-top .nav > a.is-current:not(.nav-cta)::after { display: none; }
+  /* 底栏不做悬停变色，避免手机上点一下残留变色 */
+  .fusion-top .nav > a:hover,
+  .fusion-top .nav .nav-parent:hover { color: rgba(234, 242, 245, .92); }
+  body .fusion-top .nav a.is-current:hover { color: var(--red); }
+
+  /* ── 给标签栏让位：页脚延长，内容不被压住 ── */
+  .site-footer { padding-bottom: calc(28px + var(--mnav-h)); }
+  .fusion-footer { padding-bottom: calc(46px + var(--mnav-h)); }
+
+  /* 研究所页是 100dvh 一屏锁定：把底栏高度从可用高度里扣掉，
+     否则贴底的「研究方向 / 欢迎加入我们」会被标签栏盖住 */
+  .institute-single { padding-bottom: var(--mnav-h); }
+}
+
+/* 极窄屏（≤380px）：6 个标签并排略紧，字号与指示条再收一点 */
+@media (max-width: 380px) {
+  .fusion-top .nav > a,
+  .fusion-top .nav .nav-parent {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
