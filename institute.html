@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="研究所"><title>研究所 · 空天智能与智造研究所</title><link rel="stylesheet" href="site.css?v=0fab7fdf"></head><body class="site-page institute-page institute-single"><!-- SITE_HEADER -->
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="研究所"><title>研究所 · 空天智能与智造研究所</title><link rel="stylesheet" href="site.css?v=6da1b248"><link rel="stylesheet" href="assets/inst-cloud.css"></head><body class="site-page institute-page institute-single"><!-- SITE_HEADER -->
 <header class="fusion-top">
   <div class="wrap">
     <a class="brand" href="index.html">
@@ -21,18 +21,19 @@
       <a href="achievements.html">成果</a>
       <a href="news.html">新闻</a>
       <a href="team.html">团队</a>
-      <a class="nav-cta" href="join.html">合作与招募 ↗</a>
     </nav>
   </div>
 </header>
 <!-- /SITE_HEADER --><main class="site-main inst-main">
 
-  <!-- 全屏背景：主视觉 + 发光点云叠加（图片路径由 content/institute.md 的「背景」字段指定） -->
+  <!-- 全屏背景：可交互的飞机点云（Canvas 实时绘制，见 assets/inst-cloud.js）
+       拖动旋转 / 滚轮缩放 / 双击复位；点云是脚本程序化生成的，不需要模型文件。
+       若要换回静态图片背景，在 content/institute.md 里补一行「背景: assets/xxx.webp」即可。 -->
   <div class="inst-stage" aria-hidden="true">
+    <canvas class="inst-cloud" id="instCloud"></canvas>
     <!-- INST_BACKGROUND -->
-<img class="inst-bg" src="assets/institute-hero.webp?v=d704dba1" alt="" aria-hidden="true">
+
 <!-- /INST_BACKGROUND -->
-    <img class="inst-glow" src="assets/institute-glow.webp?v=3ab9e6c4" alt="" aria-hidden="true">
     <div class="inst-shade"></div>
   </div>
 
@@ -45,6 +46,8 @@
           <div class="inst-intro-text"><p>空天智能与智造研究所（AIIM LAB）依托南京航空航天大学，面向空天领域的感知、决策、智造与软件系统，以点云与几何处理为理论基座，把三维视觉、结构光测量与智能检测算法落到真实检测对象上，封装为可部署的检测软件与手持装备，形成「算法研究 — 工程实现 — 现场验证」协同发展的研究体系。</p></div>
 <!-- /INST_INTRO -->
     </header>
+
+    <p class="inst-hint">拖动旋转 · 滚轮缩放 · 双击复位</p>
 
     <!-- 贴底信息带：研究方向 -->
     <div class="inst-bands">
@@ -59,6 +62,20 @@
             <span class="inst-chip">智能感知与图像理解</span>
             <span class="inst-chip">工程化软件与系统</span>
 <!-- /INST_DIRECTIONS -->
+        </div>
+      </section>
+
+      <!-- 欢迎加入我们：原 join.html 浓缩成一条信息带（内容在 content/institute.md 的「招募」字段） -->
+      <section class="inst-band inst-band--join" id="join" aria-label="欢迎加入我们">
+        <h2 class="inst-band-label">欢迎加入我们</h2>
+        <div class="inst-chips inst-chips--join">
+          <!-- INST_JOIN -->
+<span class="inst-chip">硕士 / 博士研究生</span>
+            <span class="inst-chip">本科生科研访学</span>
+            <span class="inst-chip">博士后与研究人员</span>
+            <span class="inst-chip">科研与产学研合作</span>
+            <span class="inst-join-note">长期开放，欢迎邮件联系洽谈</span>
+<!-- /INST_JOIN -->
         </div>
       </section>
 
@@ -190,4 +207,4 @@
     <span>公安备案号：正式上线后补充</span>
   </div>
 </footer>
-<!-- /SITE_FOOTER --><script src="site.js?v=78f5dddd"></script></body></html>
+<!-- /SITE_FOOTER --><script src="assets/inst-cloud.js?v=3d89c12d"></script><script src="site.js?v=728f4794"></script></body></html>

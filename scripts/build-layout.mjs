@@ -20,7 +20,7 @@ const META_KEYS = new Set([
   '照片', '分组', '研究方向', '所属单位', '卡片',
   '编号', '日期', '栏目', '配图', '摘要',
   '年份', '作者', '发表', '链接',
-  '标语', '背景', '英文', '标题'
+  '标语', '背景', '英文', '标题', '招募', '招募说明'
 ]);
 
 // 正文里 **文字** 会渲染成 <b>（加粗），写法见协作说明第十二节。
@@ -127,7 +127,7 @@ function renderNews(doc, slugs, limit = 5) {
     const m = s.meta;
     const [y, mo, d] = (m['日期'] || '').split('-');
     const dateHtml = (y && mo && d) ? `${y}<br>${mo}.${d}` : esc(m['日期'] || '');
-    return `<a class="news-item${i === 0 ? ' active' : ''}" href="news/${slugs[i]}.html" data-image="${attr(m['配图'] || '')}" data-kicker="${attr(m['栏目'] || '')}" data-title="${attr(s.title)}" data-summary="${attr(m['摘要'] || '')}"><span class="news-date">${dateHtml}</span><b>${esc(s.title)}</b><i>↗</i></a>`;
+    return `<a class="news-item${i === 0 ? ' active' : ''}" href="news/${slugs[i]}.html" data-image="${attr(m['配图'] || '')}" data-kicker="${attr(m['栏目'] || '')}" data-title="${attr(s.title)}" data-summary="${attr(m['摘要'] || '')}"><span class="news-date">${dateHtml}</span><b>${esc(s.title)}</b></a>`;
   }).join('\n            ');
 }
 
@@ -142,7 +142,7 @@ function renderNewsArchive(doc, slugs) {
       ? `<span class="news-row-day">${esc(d)}</span><span class="news-row-month">${esc(month)}</span>`
       : `<span class="news-row-day">--</span><span class="news-row-month">${esc(date || '待补充')}</span>`;
     const search = [s.title, m['栏目'] || '', date, month, m['摘要'] || ''].join(' ');
-    return `<a class="news-row" href="news/${slugs[i]}.html" data-search="${attr(search)}"><time class="news-row-date" datetime="${attr(date)}">${dateHtml}</time><div class="news-row-body"><small>${esc(m['栏目'] || 'NEWS')}</small><h3>${esc(s.title)}</h3><p>${esc(m['摘要'] || '')}</p></div><i>↗</i></a>`;
+    return `<a class="news-row" href="news/${slugs[i]}.html" data-search="${attr(search)}"><time class="news-row-date" datetime="${attr(date)}">${dateHtml}</time><div class="news-row-body"><h3>${esc(s.title)}</h3><p>${esc(m['摘要'] || '')}</p></div></a>`;
   }).join('\n        ');
 }
 
@@ -160,6 +160,15 @@ function renderInstDirections(doc) {
   return doc.sections.map(s => `<span class="inst-chip">${esc(s.title)}</span>`)
     .join('\n            ');
 }
+// 「欢迎加入我们」：原独立网页 join.html 的内容浓缩成一条信息带（2026-11-23 合并进研究所页）。
+// 招募方式写在 content/institute.md 的「招募」字段，用 · 分隔；「招募说明」是可选的补充一句。
+function renderInstJoin(doc) {
+  const items = (doc.meta['招募'] || '').split(/\s*[·、,，]\s*/).filter(Boolean);
+  if (!items.length) return '';
+  const chips = items.map(t => `<span class="inst-chip">${esc(t)}</span>`).join('\n            ');
+  const note = (doc.meta['招募说明'] || '').trim();
+  return chips + (note ? `\n            <span class="inst-join-note">${esc(note)}</span>` : '');
+}
 
 // 研究体系：首页 02 屏专用，输出结构与首页原有 .fusion-research-grid article 一致。
 function renderResearchSystem(doc) {
@@ -171,7 +180,7 @@ function renderNewsHero(doc) {
   const s = doc.sections[0];
   if (!s) return '';
   const m = s.meta;
-  return `<article class="news-visual"><img src="${attr(m['配图'] || '')}" alt="新闻动态示例图"><div class="news-visual-copy"><small id="newsKicker">${esc(m['栏目'] || '')}</small><h3 id="newsTitle">${esc(s.title)}</h3><p id="newsSummary">${esc(m['摘要'] || '')}</p></div></article>`;
+  return `<article class="news-visual"><img src="${attr(m['配图'] || '')}" alt="新闻动态示例图"><div class="news-visual-copy"><h3 id="newsTitle">${esc(s.title)}</h3><p id="newsSummary">${esc(m['摘要'] || '')}</p></div></article>`;
 }
 
 function renderPapers(doc) {
@@ -179,16 +188,22 @@ function renderPapers(doc) {
     const m = s.meta;
     const text = [esc(m['作者'] || ''), esc(m['发表'] || '')].filter(Boolean).join('<br>');
     const link = m['链接'] || '';
-    const a = link ? `<a href="${attr(link)}" target="_blank" rel="noreferrer">DBLP ↗</a>` : '';
-    return `<article class="paper-row"><span>${esc(m['年份'] || '')}</span><div><h3>${esc(s.title)}</h3><p>${text}</p></div>${a}</article>`;
+    const a = link ? `<a class="paper-link" href="${attr(link)}" target="_blank" rel="noreferrer">DBLP</a>` : '';
+    // 年份字段形如「2024 / JOURNAL」：年份大号横排，类型竖排列开
+    const slash = (m['年份'] || '').indexOf('/');
+    const year = slash >= 0 ? (m['年份'] || '').slice(0, slash).trim() : (m['年份'] || '').trim();
+    const type = slash >= 0 ? (m['年份'] || '').slice(slash + 1).trim() : '';
+    const date = `<span><b>${esc(year)}</b>${type ? `<i>/ ${esc(type)}</i>` : ''}</span>`;
+    return `<article class="paper-row">${date}<div><h3>${esc(s.title)}</h3><p>${text}</p></div>${a}</article>`;
   }).join('\n              ');
 }
 
 function renderDetails(doc) {
-  return doc.sections.map(s => `<details class="result-entry">
-                <summary><b>${esc(s.title)}</b><i aria-hidden="true">⌄</i></summary>
-                <div class="result-entry-body">${renderBody(s.body)}</div>
-              </details>`).join('\n              ');
+  // 不再折叠：每个 ## 小节渲染成一张独立小卡片，放在滑动窗口里滚动
+  return doc.sections.map(s => `<article class="result-card">
+                <b>${esc(s.title)}</b>
+                <div class="result-card-body">${renderBody(s.body)}</div>
+              </article>`).join('\n              ');
 }
 
 function renderNav(items, prefix = '') {
@@ -242,7 +257,7 @@ const versionize = html => html
 // imgs/ 与 assets/ 下的图片引用也统一加内容版本号（异步，需在写入前整体处理）。
 // 覆盖 src= 与首页新闻悬停切换用的 data-image=。
 const versionizeImages = async html => {
-  const srcs = [...new Set([...html.matchAll(/(?:src|data-image)="((?:\.\.\/)?(?:imgs|assets)\/[^"?]+?)"/g)].map(m => m[1]))];
+  const srcs = [...new Set([...html.matchAll(/(?:src|data-image)="((?:\.\.\/)?(?:imgs|assets)\/[^"?]+?)(?:\?v=[0-9a-f]+)?"/g)].map(m => m[1]))];
   for (const src of srcs) {
     const v = await imgVersion(src);
     if (!v) continue;
@@ -332,7 +347,8 @@ const blocks = {
   'institute.html': {
     INST_BACKGROUND: renderInstBackground(institute),
     INST_INTRO: renderInstIntro(institute),
-    INST_DIRECTIONS: renderInstDirections(institute)
+    INST_DIRECTIONS: renderInstDirections(institute),
+    INST_JOIN: renderInstJoin(institute)
   },
   'news.html': { NEWS_ARCHIVE: renderNewsArchive(news, slugs) },
   'team.html': { TEAM_TEACHERS: teachers, TEAM_STUDENTS: students },

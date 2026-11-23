@@ -1,0 +1,92 @@
+/* 研究所页背景：可交互的飞机点云
+   ────────────────────────────────────────────────────────────────
+   配合 assets/inst-cloud.js 使用，只作用于研究所页（.institute-single）。
+   为什么不写进 site.css：这是一页专用的实验性背景，单独成文件便于整块
+   删除或替换，也不影响其他页面的样式体积。
+   ════════════════════════════════════════════════════════════════ */
+
+/* 点云画布铺满背景层。注意 .inst-stage 本身是 pointer-events:none，
+   这里必须显式打开，否则收不到拖动与滚轮事件。 */
+.institute-single .inst-cloud {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: grab;
+  /* 触摸时把整块区域交给脚本处理，避免浏览器抢走手势 */
+  touch-action: none;
+}
+.institute-single .inst-cloud.is-dragging {
+  cursor: grabbing;
+}
+
+/* 前景文字层不拦截指针，让「在标题上拖动」也能转点云。
+   日后往这层里加链接或按钮，需要单独打开指针事件（下面已经兜住）。 */
+.institute-single .inst-cover {
+  pointer-events: none;
+}
+.institute-single .inst-cover a,
+.institute-single .inst-cover button {
+  pointer-events: auto;
+}
+
+/* 操作提示：右上角小字，不抢视觉（信息带变两行后，右下角会被面板压住） */
+.institute-single .inst-hint {
+  position: absolute;
+  right: clamp(16px, 2.2vw, 34px);
+  top: clamp(8px, 1.4vh, 16px);
+  bottom: auto;
+  margin: 0;
+  color: rgba(214, 232, 240, .5);
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── 信息带第二行：欢迎加入我们（原 join.html 浓缩而来） ── */
+.institute-single .inst-band--join {
+  margin-top: clamp(11px, 1.6vh, 17px);
+  padding-top: clamp(11px, 1.6vh, 17px);
+  border-top: 1px solid rgba(255, 255, 255, .1);
+}
+/* 招募标签比研究方向略小一档，视觉上从属，但仍清楚可读 */
+.institute-single .inst-chips--join { padding: 6px 0; }
+.institute-single .inst-chips--join .inst-chip {
+  font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 450;
+}
+.institute-single .inst-join-note {
+  display: inline-flex;
+  align-items: center;
+  color: rgba(226, 240, 246, .52);
+  font-size: clamp(12.5px, 1.1vw, 14px);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.institute-single .inst-join-note::before {
+  content: "";
+  width: 1px;
+  height: 12px;
+  margin-right: 14px;
+  background: rgba(255, 255, 255, .2);
+}
+
+/* 小屏：提示更小、贴住信息带上沿 */
+@media (max-width: 900px) {
+  .institute-single .inst-hint {
+    right: 14px;
+    bottom: auto;
+    top: 12px;
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+}
+
+/* 用户要求减少动态效果时，脚本已停掉自转；这里顺带去掉手型的强暗示 */
+@media (prefers-reduced-motion: reduce) {
+  .institute-single .inst-cloud { cursor: grab; }
+}

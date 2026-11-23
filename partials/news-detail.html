@@ -2,11 +2,10 @@
 {{page.header}}
 <main class="site-main">
   <h1 class="sr-only">{{news.title}}</h1>
-  <nav class="subnav" aria-label="新闻位置"><div class="wrap"><a href="../news.html">← 返回新闻列表</a></div></nav>
   <article class="news-article">
     <div class="wrap">
+      <nav class="news-back" aria-label="新闻位置"><a href="../news.html"><span>返回新闻列表</span></a></nav>
       <header class="news-article-head">
-        <small>{{news.kicker}}</small>
         <h1>{{news.title}}</h1>
         <time datetime="{{news.dateAttr}}">{{news.date}}</time>
         <p class="news-article-summary">{{news.summary}}</p>
