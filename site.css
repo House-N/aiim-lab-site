@@ -1177,11 +1177,10 @@ body * {
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5b1a7' stroke-width='1.2' stroke-linecap='round'><circle cx='12' cy='8.6' r='3.4'/><path d='M4.8 20c1.3-3.5 4-5.3 7.2-5.3s5.9 1.8 7.2 5.3'/></svg>") center / 54px 54px no-repeat;
 }
 
-/* ======== 成果页 · 色块复用研究所 banner 色 + 悬停加深 + 可扩展区域 ======== */
-/* 研究所轮播 banner 底色 #0b2a3d = hsl(203, 69%, 14%)；色块沿用其 202° 色相，
-   提高亮度、降低饱和度使其接近背景色（页面底色 #f4f1e9 = 94%）。
-   两档刻意拉开：亮度 89% / 80%（差 9 个百分点）、饱和度 16% / 38%（差 22 个百分点），
-   避免两色几乎相同；hover 再各自往 banner 深蓝方向压暗一档 */
+/* ======== 成果页 · 深蓝主题色块 + 明显的悬停高亮 + 可展开区域 ======== */
+/* 全站底色已统一为深海军蓝（--navy #061c2b），色块用 --panel（半透明白）铺底。
+   米纸浅底时代「叠加深色」的 hover 在深底上几乎看不出来，现改为叠加高亮白
+   + 红色竖条，让鼠标移上去与展开态都有清晰、一致的视觉反馈。 */
 .result-windows { row-gap: 16px; column-gap: 0; }
 .result-block {
   --block-pad-x: 20px;
@@ -1189,7 +1188,7 @@ body * {
   box-shadow: none;
   padding: 24px var(--block-pad-x) 18px;
   color: var(--ink);
-  transition: background-color .25s ease;
+  transition: background-color .25s ease, box-shadow .25s ease;
 }
 .result-block .result-window-head h2,
 .result-block .result-item-copy b { color: var(--ink); }
@@ -1199,17 +1198,19 @@ body * {
 .result-block .result-item-copy small,
 .result-block .result-item-copy i { color: var(--muted); }
 
-/* 分组：专利成果 + 奖项与荣誉同色，科研项目另一色（同色相、亮度/饱和度差拉开） */
+/* 三个分组同用深蓝面板；悬停 / 聚焦时整块明显提亮并勾一圈描边 */
 #patents.result-block,
-#awards.result-block { background: var(--panel); } /* #DEE4E7 浅蓝灰，贴近底色 */
-#projects.result-block { background: var(--panel); } /* #B9D1DF 明显偏蓝，一眼可分 */
-/* 鼠标悬停（含展开态）往 banner 色方向压暗一档，作为可展开的提示 */
+#awards.result-block,
+#projects.result-block { background: var(--panel); }
 #patents.result-block:hover,
 #awards.result-block:hover,
-#patents.result-block:focus-within,
-#awards.result-block:focus-within { background: rgba(255,255,255,.1); } /* #C6D4DC */
 #projects.result-block:hover,
-#projects.result-block:focus-within { background: rgba(255,255,255,.1); } /* #97C0D8 */
+#patents.result-block:focus-within,
+#awards.result-block:focus-within,
+#projects.result-block:focus-within {
+  background: rgba(255,255,255,.12);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2);
+}
 
 /* 每个标题一条独立的可展开介绍区：页内就地展开，不做页面跳转 */
 .result-block .result-item-list { border-top: 1px solid var(--line); }
@@ -1224,17 +1225,29 @@ body * {
   margin: 0 calc(-1 * var(--block-pad-x));
   padding: 18px var(--block-pad-x);
   cursor: pointer;
-  transition: background-color .2s ease;
+  transition: background-color .2s ease, box-shadow .2s ease;
 }
 .result-entry > summary::-webkit-details-marker { display: none; }
-.result-entry > summary:hover,
-.result-entry[open] > summary { background: rgba(17, 39, 56, .06); }
-.result-entry > summary b { font-size: 18px; line-height: 1.5; font-weight: 600; }
+/* 静态 → 悬停：底色由透明提亮到 14% 白，左侧红色竖条 + 标题提亮 + 箭头变红，
+   在深蓝底上色差明显，一眼能看出这一行可点开 */
+.result-entry > summary:hover {
+  background: rgba(255,255,255,.145);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.result-entry > summary:hover b { color: #fff; }
+.result-entry > summary:hover i { color: var(--red); }
+/* 展开态保留一档稍弱的持续高亮，与 hover 区分但同样醒目 */
+.result-entry[open] > summary {
+  background: rgba(255,255,255,.09);
+  box-shadow: inset 3px 0 0 rgba(228,88,78,.8);
+}
+.result-entry[open] > summary b { color: #fff; }
+.result-entry > summary b { font-size: 18px; line-height: 1.5; font-weight: 600; transition: color .2s ease; }
 .result-entry > summary i {
   flex: none;
   font-style: normal;
   color: var(--muted);
-  transition: transform .2s ease;
+  transition: transform .2s ease, color .2s ease;
 }
 .result-entry[open] > summary i { transform: rotate(180deg); }
 /* 介绍区：通栏、比色块稍深，随内容自然长高，可放多段文字 / 清单 / 年份 */
@@ -1242,7 +1255,7 @@ body * {
   min-height: 104px;
   margin: 0 calc(-1 * var(--block-pad-x));
   padding: 18px var(--block-pad-x) 22px;
-  background: rgba(17, 39, 56, .07);
+  background: rgba(255,255,255,.05);
   font-size: 16px;
   line-height: 1.75;
   color: var(--ink);
@@ -1787,16 +1800,16 @@ a.news-item { text-decoration: none; }
 /* 卡片式新闻条目：左侧日期统一放大成「日 + 月」两行 */
 .news-rows {
   display: grid;
-  gap: 14px;
+  gap: 10px;
 }
 .news-row {
   display: grid;
-  grid-template-columns: 108px minmax(0, 1fr) 26px;
-  gap: 30px;
+  grid-template-columns: 92px minmax(0, 1fr) 22px;
+  gap: 22px;
   align-items: center;
-  padding: 26px 30px;
+  padding: 16px 24px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--panel, rgba(255, 255, 255, .04));
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
@@ -1811,17 +1824,17 @@ a.news-item { text-decoration: none; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 5px;
   color: var(--red);
   white-space: nowrap;
   line-height: 1;
 }
-.news-row-day { font: 700 48px/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
-.news-row-month { font: 700 14px/1.2 "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: .08em; }
+.news-row-day { font: 700 36px/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.news-row-month { font: 700 12px/1.2 "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: .08em; }
 .news-row small { color: var(--muted); font: 10px ui-monospace, monospace; letter-spacing: .12em; }
-.news-row h3 { margin: 7px 0 8px; font-size: 20px; font-weight: 600; line-height: 1.5; color: var(--ink); }
-.news-row p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.news-row i { color: var(--blue); font-style: normal; font-size: 18px; }
+.news-row h3 { margin: 4px 0 5px; font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--ink); }
+.news-row p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.news-row i { color: var(--blue); font-style: normal; font-size: 16px; }
 .news-empty { padding: 46px 0; color: #a9bbc3; font-size: 14px; }
 
 /* ── 详情页 news/*.html ── */
@@ -1866,11 +1879,11 @@ a.news-item { text-decoration: none; }
 
 @media (max-width: 760px) {
   .news-archive-head { flex-direction: column; align-items: stretch; }
-  .news-row { grid-template-columns: 74px minmax(0, 1fr) 18px; gap: 16px; padding: 20px 16px; border-radius: 12px; }
-  .news-row-day { font-size: 36px; }
-  .news-row-month { font-size: 12px; }
-  .news-row h3 { font-size: 16px; }
-  .news-row p { font-size: 12px; }
+  .news-row { grid-template-columns: 68px minmax(0, 1fr) 18px; gap: 12px; padding: 13px 14px; border-radius: 10px; }
+  .news-row-day { font-size: 30px; }
+  .news-row-month { font-size: 11px; }
+  .news-row h3 { font-size: 15px; }
+  .news-row p { font-size: 11.5px; }
   .news-article { padding: 30px 0 64px; }
   .news-article-figure { aspect-ratio: 4 / 3; }
 }
@@ -1880,3 +1893,258 @@ a.news-item { text-decoration: none; }
 
 /* 搜索过滤：hidden 属性会被 display:grid 覆盖，这里强制隐藏 */
 .news-row[hidden] { display: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   研究所页 · 单屏沉浸式封面（整页 100dvh，不滚动）
+   内容真源：content/institute.md；研究体系共用 content/research-system.md
+   改文案不要动 HTML，改完跑 node scripts/build-layout.mjs
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 一屏锁定：页面变成列向弹性容器，头/尾固定高度，中间自适应 ── */
+.institute-single {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: #04141f;
+}
+
+/* 顶部导航在封面页透明化，让主视觉一直铺到页面最顶部 */
+.institute-single .fusion-top {
+  position: relative;
+  z-index: 60;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(4,18,28,.8), rgba(4,18,28,0));
+  border-bottom-color: rgba(255,255,255,.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* 主内容区：吃掉剩余高度，内部再分「标题区 / 贴底信息带」 */
+.institute-single .site-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── 背景层：主视觉铺满 + 发光点云叠加 + 罩色 ── */
+.institute-single .inst-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #061c2b;
+}
+.institute-single .inst-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.institute-single .inst-glow {
+  position: absolute;
+  right: -8%;
+  top: 0;
+  width: min(46vw, 640px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: .85;
+  animation: instFloat 17s ease-in-out infinite;
+}
+.institute-single .inst-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(112,213,244,.5) 28%, rgba(112,213,244,.5) 72%, transparent);
+  box-shadow: 0 0 26px rgba(112,213,244,.4);
+  opacity: 0;
+  animation: instScan 11s ease-in-out infinite;
+}
+.institute-single .inst-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4,15,24,.74) 0%, rgba(4,15,24,.36) 36%, rgba(4,15,24,0) 64%),
+    linear-gradient(0deg, rgba(4,15,24,.88) 0%, rgba(4,15,24,.22) 28%, rgba(4,15,24,0) 50%),
+    radial-gradient(125% 95% at 78% 40%, rgba(4,15,24,0) 38%, rgba(4,15,24,.45) 100%);
+}
+@keyframes instScan {
+  0%, 100% { top: 8%; opacity: 0; }
+  10%, 90% { opacity: .45; }
+  50% { top: 94%; opacity: .45; }
+}
+@keyframes instFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-1.6%, -2.6%, 0); }
+}
+
+/* ── 前景：标题区垂直居中，信息带贴底 ── */
+.institute-single .inst-cover {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(12px, 4vh, 52px);
+}
+
+.institute-single .inst-hero {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.institute-single .inst-hero h1 {
+  margin: 0;
+  color: #fff;
+  /* 单行Display标题：上限按最宽内容容器 1240px 反推，保证任何宽度都不会掉孤字 */
+  font-size: clamp(52px, 7vw, 118px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.06em;
+  white-space: nowrap;
+  text-shadow: 0 10px 52px rgba(3,14,22,.6);
+}
+.institute-single .inst-hero h1::after {
+  content: "";
+  display: block;
+  width: 104px;
+  height: 3px;
+  margin-top: clamp(18px, 3vh, 32px);
+  background: linear-gradient(90deg, #e4584e 0%, rgba(228,88,78,.12) 100%);
+}
+.institute-single .inst-tagline {
+  margin: clamp(16px, 2.4vh, 26px) 0 0;
+  max-width: 760px;
+  color: #d6e7ef;
+  font-size: clamp(14px, 1.32vw, 19px);
+  line-height: 1.72;
+  text-shadow: 0 2px 14px rgba(3,14,22,.9);
+}
+.institute-single .inst-intro-text {
+  max-width: 660px;
+  margin-top: clamp(12px, 1.8vh, 20px);
+}
+.institute-single .inst-intro-text p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #9fb8c4;
+  font-size: clamp(12px, 1vw, 13.5px);
+  line-height: 1.92;
+  text-shadow: 0 2px 12px rgba(3,14,22,.9);
+}
+
+/* ── 贴底信息带：一块玻璃质感的浅色面板 ── */
+.institute-single .inst-bands {
+  flex: 0 0 auto;
+  margin-bottom: clamp(14px, 3vh, 34px);
+  padding: clamp(14px, 2.2vh, 24px) clamp(16px, 2vw, 30px) clamp(12px, 1.8vh, 20px);
+  border: 1px solid rgba(255,255,255,.13);
+  background: linear-gradient(140deg, rgba(10,38,56,.76), rgba(4,17,26,.66));
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  backdrop-filter: blur(16px) saturate(120%);
+  box-shadow: 0 26px 64px rgba(2,10,17,.46);
+}
+
+.institute-single .inst-band {
+  display: grid;
+  grid-template-columns: 126px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.institute-single .inst-band-label {
+  margin: 0;
+  color: #ef7167;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .06em;
+}
+
+/* 研究方向：只显示名称，不带编号；纯静态展示，无悬停交互 */
+.institute-single .inst-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.institute-single .inst-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(48px, 6.2vh, 62px);
+  padding: 0 22px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.055);
+  color: #eaf2f5;
+  font-size: clamp(12px, 1vw, 13.5px);
+  line-height: 1.4;
+}
+
+/* ── 页脚在这页收成一行版权，不占高度 ── */
+.institute-single .site-footer {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  padding: 0;
+  border-top: 1px solid rgba(255,255,255,.08);
+  background: rgba(3,17,26,.74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #7e97a4;
+}
+.institute-single .site-footer .footer-top { display: none; }
+.institute-single .site-footer .footer-bottom {
+  margin: 0;
+  padding: 11px 0;
+  border-top: 0;
+  font-size: 10px;
+  color: #7e97a4;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 900px) {
+  .institute-single .inst-cover { padding-top: 18px; }
+  .institute-single .inst-hero h1 { font-size: clamp(30px, 8.4vw, 60px); letter-spacing: -.05em; white-space: normal; }
+  .institute-single .inst-hero h1::after { margin-top: 16px; width: 72px; }
+  .institute-single .inst-band { display: block; }
+  .institute-single .inst-band-label { margin-bottom: 10px; }
+  .institute-single .inst-intro-text p { -webkit-line-clamp: 2; }
+  .institute-single .inst-bands { padding: 14px 15px 12px; }
+  /* 窄屏浮动栏会压住正文，这一页隐藏（其他页面不受影响） */
+  .institute-single .site-dock { display: none; }
+}
+
+@media (max-width: 640px) {
+  /* 放开强制不换行：极端窄屏若一行放不下，均衡换成两行而不是被裁掉 */
+  .institute-single .inst-hero h1 { font-size: clamp(26px, 8.2vw, 40px); white-space: normal; text-wrap: balance; }
+  .institute-single .inst-tagline { font-size: 13px; margin-top: 14px; }
+  /* 手机高度有限，简介正文省略，标题与标语已足够表意 */
+  .institute-single .inst-intro-text { display: none; }
+  .institute-single .inst-chip { min-height: 44px; padding: 0 14px; font-size: 11.5px; }
+  .institute-single .site-footer .footer-bottom span:last-child { display: none; }
+}
+
+/* 矮屏（笔记本横屏、窗口被压扁）时再收一档，保证一屏塞得下 */
+@media (min-width: 901px) and (max-height: 760px) {
+  .institute-single .inst-hero h1 { font-size: clamp(42px, 5.2vw, 84px); }
+  .institute-single .inst-hero h1::after { margin-top: 14px; }
+  .institute-single .inst-tagline { margin-top: 12px; font-size: 14px; }
+  .institute-single .inst-intro-text { margin-top: 9px; }
+  .institute-single .inst-intro-text p { -webkit-line-clamp: 2; }
+  .institute-single .inst-bands { margin-bottom: 14px; padding: 12px 20px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .institute-single .inst-glow { animation: none; }
+  .institute-single .inst-scan { display: none; }
+}

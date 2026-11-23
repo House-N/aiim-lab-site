@@ -19,7 +19,8 @@ const attr = esc;
 const META_KEYS = new Set([
   '照片', '分组', '研究方向', '所属单位', '卡片',
   '编号', '日期', '栏目', '配图', '摘要',
-  '年份', '作者', '发表', '链接'
+  '年份', '作者', '发表', '链接',
+  '标语', '背景', '英文', '标题'
 ]);
 
 // 正文里 **文字** 会渲染成 <b>（加粗），写法见协作说明第十二节。
@@ -144,31 +145,25 @@ function renderNewsArchive(doc, slugs) {
   }).join('\n        ');
 }
 
-// 研究所页：新闻轮播（前 4 条）与右侧最新动态列表，全部跳详情页。
-function renderInstCarousel(doc, slugs) {
-  return doc.sections.slice(0, 4).map((s, i) => {
-    const m = s.meta;
-    return `<article class="inst-slide">
-                <img src="${attr(m['配图'] || '')}" alt="${attr(s.title)}">
-                <div class="inst-slide-overlay">
-                  <span class="inst-cat">${esc(m['栏目'] || '')}</span>
-                  <h3><a href="news/${slugs[i]}.html">${esc(s.title)}</a></h3>
-                  <time datetime="${attr(m['日期'] || '')}">${esc(m['日期'] || '')}</time>
-                </div>
-              </article>`;
-  }).join('\n              ');
+// 研究所页：整页单页介绍。标语 / 简介 / 研究方向全部来自 content/institute.md。
+function renderInstBackground(doc) {
+  const src = doc.meta['背景'] || '';
+  return src ? `<img class="inst-bg" src="${attr(src)}" alt="" aria-hidden="true">` : '';
+}
+function renderInstIntro(doc) {
+  return `<p class="inst-tagline">${esc(doc.meta['标语'] || '')}</p>
+          <div class="inst-intro-text">${renderBody(doc.body)}</div>`;
+}
+// 研究所页是单屏封面：研究方向压成贴底信息带里的紧凑标签，只显示名称（不带编号）。
+function renderInstDirections(doc) {
+  return doc.sections.map(s => `<span class="inst-chip">${esc(s.title)}</span>`)
+    .join('\n            ');
 }
 
-function renderInstRail(doc, slugs) {
-  const items = doc.sections.map((s, i) => {
-    const date = s.meta['日期'] || '';
-    const md = date.length >= 10 ? date.slice(5).replace('-', '-') : date;
-    return `<li><time datetime="${attr(date)}">${esc(md)}</time><a href="news/${slugs[i]}.html">${esc(s.title)}</a></li>`;
-  }).join('\n            ');
-  return `<div class="inst-rail-head"><strong>最新动态</strong><a href="news.html">全部 ↗</a></div>
-          <ul>
-            ${items}
-          </ul>`;
+// 研究体系：首页 02 屏专用，输出结构与首页原有 .fusion-research-grid article 一致。
+function renderResearchSystem(doc) {
+  return doc.sections.map(s => `<article><span>${esc(s.meta['编号'] || '')}</span><h3>${esc(s.title)}</h3>${renderBody(s.body)}</article>`)
+    .join('\n          ');
 }
 
 function renderNewsHero(doc) {
@@ -225,10 +220,39 @@ const read = async (...parts) => readFile(resolve(...parts), 'utf8');
 const assetHash = async name => createHash('sha1')
   .update(await readFile(resolve(root, name))).digest('hex').slice(0, 8);
 const assetVersion = { css: await assetHash('site.css'), js: await assetHash('site.js') };
+// 图片版本号：按图片内容逐个哈希（懒计算 + 缓存），图片文件一变引用自动带新 ?v=。
+const imgVersionCache = new Map();
+const imgVersion = async src => {
+  const key = src.replace(/^\.\.\//, '');
+  if (!imgVersionCache.has(key)) {
+    let v = '';
+    try {
+      v = createHash('sha1').update(await readFile(resolve(root, key))).digest('hex').slice(0, 8);
+    } catch { /* 图片不存在时保持原样 */ }
+    imgVersionCache.set(key, v);
+  }
+  return imgVersionCache.get(key);
+};
 // 匹配 href/src="site.css"（可带 ../ 前缀、可带旧 ?v=），统一替换成当前版本号。
 const versionize = html => html
   .replace(/((?:href|src)="(?:\.\.\/)?site\.css)(?:\?v=[0-9a-f]+)?"/g, `$1?v=${assetVersion.css}"`)
   .replace(/((?:src)="(?:\.\.\/)?site\.js)(?:\?v=[0-9a-f]+)?"/g, `$1?v=${assetVersion.js}"`);
+
+// imgs/ 与 assets/ 下的图片引用也统一加内容版本号（异步，需在写入前整体处理）。
+// 覆盖 src= 与首页新闻悬停切换用的 data-image=。
+const versionizeImages = async html => {
+  const srcs = [...new Set([...html.matchAll(/(?:src|data-image)="((?:\.\.\/)?(?:imgs|assets)\/[^"?]+?)"/g)].map(m => m[1]))];
+  for (const src of srcs) {
+    const v = await imgVersion(src);
+    if (!v) continue;
+    const safe = src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    html = html.replace(
+      new RegExp(`((?:src|data-image)="${safe})(?:\\?v=[0-9a-f]+)?"`, 'g'),
+      `$1?v=${v}"`
+    );
+  }
+  return html;
+};
 
 let site;
 try {
@@ -238,6 +262,8 @@ try {
 }
 
 const news = parseDoc(await read(content, 'news.md'));
+const institute = parseDoc(await read(content, 'institute.md'));
+const researchSystem = parseDoc(await read(content, 'research-system.md'));
 const papers = parseDoc(await read(content, 'achievements', 'papers.md'));
 const patents = parseDoc(await read(content, 'achievements', 'patents.md'));
 const projects = parseDoc(await read(content, 'achievements', 'projects.md'));
@@ -292,9 +318,21 @@ const slugs = [];
 const usedSlugs = new Set();
 news.sections.forEach((s, i) => slugs.push(newsSlug(s, i, usedSlugs)));
 
+const system = renderResearchSystem(researchSystem);
+const systemTitle = esc(researchSystem.meta['标题'] || '');
+const systemLead = esc(researchSystem.meta['标语'] || '');
 const blocks = {
-  'index.html': { NEWS_HERO: renderNewsHero(news), NEWS_LIST: renderNews(news, slugs) },
-  'institute.html': { INST_CAROUSEL: renderInstCarousel(news, slugs), INST_RAIL: renderInstRail(news, slugs) },
+  'index.html': {
+    NEWS_HERO: renderNewsHero(news),
+    NEWS_LIST: renderNews(news, slugs),
+    RESEARCH_TITLE: systemTitle,
+    RESEARCH_SYSTEM: system
+  },
+  'institute.html': {
+    INST_BACKGROUND: renderInstBackground(institute),
+    INST_INTRO: renderInstIntro(institute),
+    INST_DIRECTIONS: renderInstDirections(institute)
+  },
   'news.html': { NEWS_ARCHIVE: renderNewsArchive(news, slugs) },
   'team.html': { TEAM_TEACHERS: teachers, TEAM_STUDENTS: students },
   'achievements.html': {
@@ -331,13 +369,13 @@ for (const page of pages) {
   for (const [marker, markup, opts] of [
     ['SITE_HEADER', header, { legacy: 'header' }],
     ['SITE_FOOTER', footer, { legacy: 'footer' }],
-    ...Object.entries(blocks[page] || {}).map(([k, v]) => [k, v, { inline: k.endsWith('_COUNT') }])
+    ...Object.entries(blocks[page] || {}).map(([k, v]) => [k, v, { inline: /(_COUNT|_TITLE|_LEAD)$/.test(k) }])
   ]) {
     const next = applyBlock(after, marker, markup, opts);
     if (next === null) missing.push(`${page} → ${marker}`);
     else after = next;
   }
-  after = versionize(applyDock(after, dock));
+  after = await versionizeImages(versionize(applyDock(after, dock)));
   if (after !== before) { await writeFile(path, after, 'utf8'); changed += 1; }
 }
 if (missing.length) {
@@ -368,7 +406,7 @@ for (const [i, s] of news.sections.entries()) {
     'news.image': '<figure class="news-article-figure"><span>配图待补充</span></figure>',
     'news.body': body
   });
-  await writeFile(resolve(newsDir, `${slugs[i]}.html`), versionize(page), 'utf8');
+  await writeFile(resolve(newsDir, `${slugs[i]}.html`), await versionizeImages(versionize(page)), 'utf8');
 }
 // 新闻被删掉后，顺手清掉对应的旧详情页，不留死链。
 const existing = (await readdir(newsDir)).filter(x => x.endsWith('.html'));
@@ -376,4 +414,4 @@ for (const file of existing) {
   if (!slugs.includes(file.replace(/\.html$/, ''))) await unlink(resolve(newsDir, file));
 }
 
-console.log(`内容已生成：${pages.length} 个页面，本次更新 ${changed} 个；成员 ${team.length} 人，新闻 ${news.sections.length} 条（详情页 ${slugs.length} 个，见 news/），论文 ${papers.sections.length} 篇，专利 ${patents.sections.length} 类，项目 ${projects.sections.length} 类，奖项 ${awards.sections.length} 类`);
+console.log(`内容已生成：${pages.length} 个页面，本次更新 ${changed} 个；研究所 ${institute.sections.length} 个方向、研究体系 ${researchSystem.sections.length} 个环节，成员 ${team.length} 人，新闻 ${news.sections.length} 条（详情页 ${slugs.length} 个，见 news/），论文 ${papers.sections.length} 篇，专利 ${patents.sections.length} 类，项目 ${projects.sections.length} 类，奖项 ${awards.sections.length} 类`);

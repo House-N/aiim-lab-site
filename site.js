@@ -227,4 +227,82 @@
       toastTimer=setTimeout(()=>dock.classList.remove('is-toasting'),1800);
     });
   });
+
+  // ── 拖动位置：只用行内 left/top 覆盖默认贴边定位，不改 CSS 与结构 ──
+  const POS_KEY='aiim-dock-pos';
+  const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+  const place=(x,y)=>{
+    dock.style.left=`${Math.round(x)}px`;
+    dock.style.top=`${Math.round(y)}px`;
+    dock.style.right='auto';
+    dock.style.transform='none';
+  };
+
+  // 恢复上次拖动的位置（翻页、刷新都保持）
+  try{
+    const saved=JSON.parse(localStorage.getItem(POS_KEY)||'null');
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+      const r=dock.getBoundingClientRect();
+      place(clamp(saved.x,0,Math.max(0,innerWidth-r.width)),
+            clamp(saved.y,0,Math.max(0,innerHeight-r.height)));
+    }
+  }catch(e){}
+
+  // 可拖动的交互提示；touchAction 防止移动端拖动被页面滚动抢走
+  dock.style.cursor='grab';
+  dock.style.touchAction='none';
+
+  let drag=null,suppressClick=false,prevUserSelect='';
+
+  // 拖动结束后浏览器还会补一次 click，捕获阶段挡掉，避免误触发入口提示
+  dock.addEventListener('click',e=>{
+    if(!suppressClick)return;
+    e.preventDefault();e.stopPropagation();suppressClick=false;
+  },true);
+
+  dock.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const r=dock.getBoundingClientRect();
+    drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+          originX:r.left,originY:r.top,w:r.width,h:r.height,moved:false};
+  });
+
+  dock.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+    if(!drag.moved){
+      if(Math.hypot(dx,dy)<5)return;               // 小于 5px 仍算点击
+      drag.moved=true;
+      dock.style.cursor='grabbing';
+      prevUserSelect=document.body.style.userSelect;
+      document.body.style.userSelect='none';
+      try{dock.setPointerCapture(e.pointerId);}catch(err){}
+    }
+    place(clamp(drag.originX+dx,0,Math.max(0,innerWidth-drag.w)),
+          clamp(drag.originY+dy,0,Math.max(0,innerHeight-drag.h)));
+    e.preventDefault();
+  });
+
+  const endDrag=e=>{
+    if(!drag||(e.pointerId!=null&&e.pointerId!==drag.id))return;
+    if(drag.moved){
+      const r=dock.getBoundingClientRect();
+      try{localStorage.setItem(POS_KEY,JSON.stringify({x:r.left,y:r.top}));}catch(err){}
+      suppressClick=true;
+      dock.style.cursor='grab';
+      document.body.style.userSelect=prevUserSelect;
+      setTimeout(()=>{suppressClick=false;},0);
+    }
+    drag=null;
+  };
+  dock.addEventListener('pointerup',endDrag);
+  dock.addEventListener('pointercancel',endDrag);
+
+  // 窗口尺寸变化后，把自定义位置夹回可视区
+  addEventListener('resize',()=>{
+    if(!dock.style.left)return;
+    const r=dock.getBoundingClientRect();
+    place(clamp(r.left,0,Math.max(0,innerWidth-r.width)),
+          clamp(r.top,0,Math.max(0,innerHeight-r.height)));
+  });
 })();
