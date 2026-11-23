@@ -2,6 +2,19 @@
   const toggle=document.querySelector('.mobile-toggle'); const nav=document.querySelector('.fusion-top .nav');
   if(toggle&&nav){toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});}
   document.querySelectorAll('.nav-group').forEach(group=>{const parent=group.querySelector('.nav-parent');parent?.addEventListener('click',e=>{if(matchMedia('(max-width:900px)').matches){e.preventDefault();group.classList.toggle('open');}});});
+  /* 导航高亮：当前页面对应的导航项加 is-current（产品详情页归到「产品」，新闻详情页归到「新闻」） */
+  (()=>{
+    const segs=location.pathname.split('/').filter(Boolean);
+    const file=(segs.pop()||'index.html').replace(/\.html?$/i,'');
+    const key=segs.includes('news')?'news':({'aerobase':'products','aerohand':'products','aerowave':'products'})[file]||file;
+    document.querySelectorAll('.fusion-top .nav a').forEach(a=>{
+      const href=a.getAttribute('href')||'';
+      if(!href||href.startsWith('#'))return;
+      const target=href.split('#')[0].split('/').pop().replace(/\.html?$/i,'');
+      const hit=(key==='news'&&target==='news')||(key==='products'&&a.classList.contains('nav-parent'))||target===key;
+      if(hit){a.classList.add('is-current');a.setAttribute('aria-current','page');}
+    });
+  })();
   const shell=document.querySelector('.wheel-shell'); if(!shell)return;
   const slides=[...shell.querySelectorAll('.wheel-slide')],dots=shell.querySelector('.wheel-dots'); let active=0,timer;
   slides.forEach((_,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',`展示第 ${i+1} 张图片`);d.addEventListener('click',()=>show(i,true));dots.appendChild(d);});
@@ -51,24 +64,70 @@
 })();
 
 (() => {
-  // 新闻列表页：按标题 / 栏目 / 日期 / 摘要即时过滤
+  // 新闻列表页：关键词 + 日期范围过滤，结果按每页固定条数分页
   const list=document.querySelector('.news-rows'); if(!list)return;
   const input=document.getElementById('newsSearch');
+  const from=document.getElementById('newsDateFrom');
+  const to=document.getElementById('newsDateTo');
+  const clear=document.getElementById('newsDateClear');
   const count=document.getElementById('newsCount');
   const empty=document.querySelector('.news-empty');
+  const pager=document.getElementById('newsPager');
+  const prevBtn=pager?.querySelector('.pager-prev');
+  const nextBtn=pager?.querySelector('.pager-next');
+  const nums=pager?.querySelector('.pager-nums');
+  const PER_PAGE=10; // 每页固定条数，改这里即可
   const rows=[...list.querySelectorAll('.news-row')];
-  const sync=()=>{
+  const dateOf=row=>row.querySelector('time')?.getAttribute('datetime')||'';
+  let page=1;
+
+  const found=()=>{
     const q=(input?.value||'').trim().toLowerCase();
-    let shown=0;
-    rows.forEach(row=>{
-      const hit=!q||(`${row.dataset.search||''} ${row.textContent}`).toLowerCase().includes(q);
-      row.hidden=!hit; if(hit)shown++;
+    const dFrom=from?.value||'', dTo=to?.value||'';
+    return rows.filter(row=>{
+      const okQ=!q||(`${row.dataset.search||''} ${row.textContent}`).toLowerCase().includes(q);
+      const d=dateOf(row);
+      return okQ&&(!dFrom||d>=dFrom)&&(!dTo||d<=dTo);
     });
-    if(empty)empty.hidden=shown>0;
-    if(count)count.textContent=q?`${shown} / ${rows.length} 条`:`共 ${rows.length} 条`;
   };
-  input?.addEventListener('input',sync);
-  sync();
+
+  function render(){
+    const hits=found(), total=hits.length;
+    const pages=Math.max(1,Math.ceil(total/PER_PAGE));
+    page=Math.min(Math.max(1,page),pages);
+    rows.forEach(row=>{row.hidden=true;});
+    hits.slice((page-1)*PER_PAGE,page*PER_PAGE).forEach(row=>{row.hidden=false;});
+    if(empty)empty.hidden=total>0;
+    const onePage=pager?total<=PER_PAGE:true;
+    if(pager)pager.hidden=onePage;
+    const pageText=onePage?'':` · 第 ${page}/${pages} 页`;
+    const filtering=!!((input?.value||'').trim()||from?.value||to?.value);
+    if(count)count.textContent=`${filtering?`${total} / ${rows.length} 条`:`共 ${rows.length} 条`}${pageText}`;
+    if(prevBtn)prevBtn.disabled=page<=1;
+    if(nextBtn)nextBtn.disabled=page>=pages;
+    if(clear)clear.hidden=!(from?.value||to?.value);
+    if(nums&&!onePage){
+      nums.innerHTML='';
+      for(let i=1;i<=pages;i++){
+        const b=document.createElement('button');
+        b.type='button';b.className='pager-num'+(i===page?' active':'');
+        b.textContent=i;b.setAttribute('aria-label',`第 ${i} 页`);
+        if(i===page)b.setAttribute('aria-current','page');
+        b.addEventListener('click',()=>{page=i;render();toTop();});
+        nums.appendChild(b);
+      }
+    }
+  }
+
+  const toTop=()=>document.querySelector('.news-archive-head')?.scrollIntoView({behavior:'smooth',block:'start'});
+  const reset=()=>{page=1;render();};
+  input?.addEventListener('input',reset);
+  from?.addEventListener('change',reset);
+  to?.addEventListener('change',reset);
+  clear?.addEventListener('click',()=>{if(from)from.value='';if(to)to.value='';reset();});
+  prevBtn?.addEventListener('click',()=>{page--;render();toTop();});
+  nextBtn?.addEventListener('click',()=>{page++;render();toTop();});
+  render();
 })();
 
 (() => {
@@ -228,9 +287,19 @@
     });
   });
 
-  // ── 拖动位置：只用行内 left/top 覆盖默认贴边定位，不改 CSS 与结构 ──
+  // ── 拖动：拖动时自由移动，松手后水平吸附回最右缘，只记住垂直位置 ──
+  // 只用行内 left/top 覆盖默认贴边定位，不改 CSS 与结构。
   const POS_KEY='aiim-dock-pos';
   const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
+  let settleTimer;
+
+  // 贴边基准用 documentElement 的 clientWidth/Height（不含滚动条），
+  // innerWidth 会把滚动条那 ~17px 也算进去，吸附后栏的右半截会被压在滚动条底下
+  //（研究所页整页锁死无滚动条，所以那边看不出问题，其他页面都会被挡一截）。
+  const vw=()=>document.documentElement.clientWidth;
+  const vh=()=>document.documentElement.clientHeight;
+  const edgeX=()=>Math.max(0,vw()-dock.getBoundingClientRect().width);
+  const clampY=y=>clamp(y,0,Math.max(0,vh()-dock.getBoundingClientRect().height));
   const place=(x,y)=>{
     dock.style.left=`${Math.round(x)}px`;
     dock.style.top=`${Math.round(y)}px`;
@@ -238,14 +307,10 @@
     dock.style.transform='none';
   };
 
-  // 恢复上次拖动的位置（翻页、刷新都保持）
+  // 恢复：兼容旧版 {x,y}，只取 y；x 一律重算贴右，翻页/刷新都回到最右侧
   try{
     const saved=JSON.parse(localStorage.getItem(POS_KEY)||'null');
-    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
-      const r=dock.getBoundingClientRect();
-      place(clamp(saved.x,0,Math.max(0,innerWidth-r.width)),
-            clamp(saved.y,0,Math.max(0,innerHeight-r.height)));
-    }
+    if(saved&&Number.isFinite(saved.y)) place(edgeX(),clampY(saved.y));
   }catch(e){}
 
   // 可拖动的交互提示；touchAction 防止移动端拖动被页面滚动抢走
@@ -262,6 +327,9 @@
 
   dock.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    // 打断上一次可能尚未结束的吸附动画，避免拖动被过渡拖慢
+    clearTimeout(settleTimer);
+    dock.style.transition='';
     const r=dock.getBoundingClientRect();
     drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,
           originX:r.left,originY:r.top,w:r.width,h:r.height,moved:false};
@@ -278,16 +346,22 @@
       document.body.style.userSelect='none';
       try{dock.setPointerCapture(e.pointerId);}catch(err){}
     }
-    place(clamp(drag.originX+dx,0,Math.max(0,innerWidth-drag.w)),
-          clamp(drag.originY+dy,0,Math.max(0,innerHeight-drag.h)));
+    place(clamp(drag.originX+dx,0,Math.max(0,vw()-drag.w)),
+          clamp(drag.originY+dy,0,Math.max(0,vh()-drag.h)));
     e.preventDefault();
   });
 
   const endDrag=e=>{
     if(!drag||(e.pointerId!=null&&e.pointerId!==drag.id))return;
     if(drag.moved){
-      const r=dock.getBoundingClientRect();
-      try{localStorage.setItem(POS_KEY,JSON.stringify({x:r.left,y:r.top}));}catch(err){}
+      const y=clampY(dock.getBoundingClientRect().top);
+      // 水平平滑吸附回最右缘，垂直停在用户拖到的高度
+      dock.style.transition='left .34s cubic-bezier(.2,.75,.25,1)';
+      void dock.offsetWidth;                       // 强制重排，确保过渡起点生效
+      place(edgeX(),y);
+      clearTimeout(settleTimer);
+      settleTimer=setTimeout(()=>{dock.style.transition='';},380);
+      try{localStorage.setItem(POS_KEY,JSON.stringify({y}));}catch(err){}
       suppressClick=true;
       dock.style.cursor='grab';
       document.body.style.userSelect=prevUserSelect;
@@ -298,11 +372,21 @@
   dock.addEventListener('pointerup',endDrag);
   dock.addEventListener('pointercancel',endDrag);
 
-  // 窗口尺寸变化后，把自定义位置夹回可视区
+  // 窗口尺寸变化后重新贴住新的右缘，垂直位置夹回可视区
   addEventListener('resize',()=>{
     if(!dock.style.left)return;
-    const r=dock.getBoundingClientRect();
-    place(clamp(r.left,0,Math.max(0,innerWidth-r.width)),
-          clamp(r.top,0,Math.max(0,innerHeight-r.height)));
+    place(edgeX(),clampY(dock.getBoundingClientRect().top));
   });
+
+  // 滚动条出现/消失（如展开折叠、页面内容变长）会改变内容宽度但不触发 resize，
+  // 用 ResizeObserver 盯住文档元素，宽度一变就重新贴边；拖动中不打扰
+  let lastVW=vw();
+  if(typeof ResizeObserver==='function'){
+    new ResizeObserver(()=>{
+      const w=vw();
+      if(drag||w===lastVW)return;
+      lastVW=w;
+      if(dock.style.left) place(edgeX(),clampY(dock.getBoundingClientRect().top));
+    }).observe(document.documentElement);
+  }
 })();

@@ -121,8 +121,9 @@ function newsSlug(section, index, used) {
   return unique;
 }
 
-function renderNews(doc, slugs) {
-  return doc.sections.map((s, i) => {
+// 首页新闻区是整屏布局，只放最新 5 条；完整列表在 news.html（由 renderNewsArchive 输出）。
+function renderNews(doc, slugs, limit = 5) {
+  return doc.sections.slice(0, limit).map((s, i) => {
     const m = s.meta;
     const [y, mo, d] = (m['日期'] || '').split('-');
     const dateHtml = (y && mo && d) ? `${y}<br>${mo}.${d}` : esc(m['日期'] || '');
